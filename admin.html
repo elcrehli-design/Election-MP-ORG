@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>एडमिन पैनल | एमपी निर्वाचन बंधन</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>body { font-family: 'Noto Sans Devanagari', sans-serif; }</style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Top Bar -->
+  <header class="bg-indigo-950 text-white shadow">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div>
+        <h1 class="font-extrabold text-lg">एमपी निर्वाचन बंधन — एडमिन पैनल</h1>
+        <p id="adminInfo" class="text-xs text-amber-300">लोड हो रहा है...</p>
+      </div>
+      <div class="flex gap-2">
+        <a href="index.html" class="bg-white/15 hover:bg-white/25 text-xs font-bold px-3 py-2 rounded-lg">मुख्य पेज</a>
+        <button onclick="logoutAdmin()" class="bg-rose-600 hover:bg-rose-700 text-xs font-bold px-3 py-2 rounded-lg">लॉगआउट</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-5 py-3 rounded-xl shadow-xl text-white text-sm font-medium"></div>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 w-full flex-1 space-y-6">
+    <!-- Tabs -->
+    <div class="flex flex-wrap gap-2">
+      <button onclick="switchTab('users')" id="t-users" class="px-4 py-2 rounded-xl text-sm font-bold bg-indigo-900 text-white">कर्मचारी व जिला एडमिन</button>
+      <button onclick="switchTab('docs')" id="t-docs" class="px-4 py-2 rounded-xl text-sm font-bold bg-white border">दस्तावेज़ प्रबंधन</button>
+      <button onclick="switchTab('notices')" id="t-notices" class="px-4 py-2 rounded-xl text-sm font-bold bg-white border">संगठन की आवाज़ (सूचनाएँ)</button>
+      <button onclick="switchTab('gallery')" id="t-gallery" class="px-4 py-2 rounded-xl text-sm font-bold bg-white border">फ़ोटो गैलरी अपलोड</button>
+      <button onclick="switchTab('donations')" id="t-donations" class="px-4 py-2 rounded-xl text-sm font-bold bg-white border">डोनेशन रिकॉर्ड</button>
+      <button onclick="switchTab('settings')" id="t-settings" class="hidden px-4 py-2 rounded-xl text-sm font-bold bg-white border">एडमिन पासवर्ड बदलें</button>
+    </div>
+
+    <!-- Users Table -->
+    <section id="tab-users" class="bg-white rounded-2xl border shadow-sm p-5 overflow-x-auto">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <h2 class="font-bold text-lg text-indigo-950">रजिस्टर्ड कर्मचारी सूची</h2>
+        <input id="searchUser" oninput="renderUsers()" type="text" placeholder="नाम, मोबाइल या जिला खोजें..." class="border rounded-xl px-3 py-1.5 text-sm w-64" />
+      </div>
+      <table class="w-full text-xs text-left border-collapse">
+        <thead>
+          <tr class="bg-slate-100 text-slate-700 border-b">
+            <th class="p-2.5">नाम</th>
+            <th class="p-2.5">मोबाइल</th>
+            <th class="p-2.5">जिला / विधानसभा</th>
+            <th class="p-2.5">पद</th>
+            <th class="p-2.5">अनुभव / पात्रता</th>
+            <th class="p-2.5">स्थिति</th>
+            <th class="p-2.5">रोल</th>
+            <th class="p-2.5">एक्शन</th>
+          </tr>
+        </thead>
+        <tbody id="usersTbody"><tr><td colspan="8" class="p-4 text-center">लोड हो रहा है...</td></tr></tbody>
+      </table>
+    </section>
+
+    <!-- Documents -->
+    <section id="tab-docs" class="hidden bg-white rounded-2xl border shadow-sm p-5">
+      <h2 class="font-bold text-lg text-indigo-950 mb-4">कर्मचारी दस्तावेज़ (देखें व हटाएँ)</h2>
+      <div id="adminDocsList" class="space-y-2 text-sm">लोड हो रहा है...</div>
+    </section>
+
+    <!-- Notices / Voice -->
+    <section id="tab-notices" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border shadow-sm p-5">
+        <h2 class="font-bold text-lg text-indigo-950 mb-3">नई सूचना / संगठन की आवाज़ जोड़ें</h2>
+        <form onsubmit="addNotice(event)" class="space-y-3">
+          <input id="nTitle" type="text" required placeholder="सूचना का शीर्षक" class="w-full border rounded-xl px-3 py-2 text-sm" />
+          <textarea id="nBody" required rows="3" placeholder="पूरा संदेश लिखें..." class="w-full border rounded-xl px-3 py-2 text-sm"></textarea>
+          <input id="nLink" type="url" placeholder="वैकल्पिक लिंक (https://...)" class="w-full border rounded-xl px-3 py-2 text-sm" />
+          <button type="submit" class="bg-indigo-900 text-white font-bold px-5 py-2 rounded-xl text-sm">प्रकाशित करें</button>
+        </form>
+      </div>
+      <div id="adminNoticesList" class="space-y-3"></div>
+    </section>
+
+    <!-- Gallery Upload -->
+    <section id="tab-gallery" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border shadow-sm p-5">
+        <h2 class="font-bold text-lg text-indigo-950 mb-3">होमपेज गैलरी के लिए फ़ोटो अपलोड करें</h2>
+        <form onsubmit="uploadGalleryPhoto(event)" class="grid md:grid-cols-3 gap-3 items-end">
+          <input id="gTitle" type="text" required placeholder="फ़ोटो का शीर्षक / कार्यक्रम नाम" class="border rounded-xl px-3 py-2 text-sm" />
+          <input id="gFile" type="file" required accept="image/*" class="border rounded-xl p-1.5 text-xs bg-slate-50" />
+          <button type="submit" class="bg-emerald-600 text-white font-bold py-2 px-4 rounded-xl text-sm">गैलरी में जोड़ें</button>
+        </form>
+      </div>
+      <div id="adminGalleryList" class="grid sm:grid-cols-2 md:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- Donations -->
+    <section id="tab-donations" class="hidden bg-white rounded-2xl border shadow-sm p-5">
+      <h2 class="font-bold text-lg text-indigo-950 mb-4">सभी डोनेशन रिकॉर्ड</h2>
+      <div id="adminDonationsList" class="space-y-2 text-sm">लोड हो रहा है...</div>
+    </section>
+
+    <!-- Super Admin Password Change -->
+    <section id="tab-settings" class="hidden bg-white rounded-2xl border shadow-sm p-5 max-w-md">
+      <h2 class="font-bold text-lg text-indigo-950 mb-3">सुपर एडमिन पासवर्ड बदलें</h2>
+      <form onsubmit="changeSuperAdminPass(event)" class="space-y-3">
+        <input id="newAdminPass" type="password" required minlength="4" placeholder="नया पासवर्ड दर्ज करें" class="w-full border rounded-xl px-3 py-2 text-sm" />
+        <button type="submit" class="bg-amber-500 text-white font-bold px-5 py-2 rounded-xl text-sm">पासवर्ड अपडेट करें</button>
+      </form>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getFirestore, collection, doc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, query, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBdWOtmDT3KC3yuJ2bRdbsMjxbZLTacpM4",
+      authDomain: "election-staff-mp.firebaseapp.com",
+      projectId: "election-staff-mp",
+      storageBucket: "election-staff-mp.firebasestorage.app",
+      messagingSenderId: "25271428581",
+      appId: "1:25271428581:web:dd5466ee7532fd7d5b7b0c",
+      measurementId: "G-3GN34HDDGP"
+    };
+
+    const GOOGLE_DRIVE_UPLOAD_URL = "https://script.google.com/macros/s/AKfycbw4uitdsT_iiz7e_DGdGxRMRwsB3kAey-z4cdiAFhy2NENcllMItlleWJwbe7A1R59Q/exec";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const session = JSON.parse(sessionStorage.getItem("mpnb_session") || "null");
+    if (!session || (session.role !== "superadmin" && session.role !== "district_admin")) {
+      window.location.href = "index.html";
+    }
+
+    const isSuper = session.role === "superadmin";
+    document.getElementById("adminInfo").textContent = `${session.name} | रोल: ${isSuper ? "सुपर एडमिन (सभी जिले)" : "जिला एडमिन (" + session.district + ")"}`;
+    if (isSuper) document.getElementById("t-settings").classList.remove("hidden");
+
+    let allUsers = [];
+
+    window.toast = (msg, ok = true) => {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "fixed bottom-5 right-5 z-50 px-5 py-3 rounded-xl shadow-xl text-white text-sm font-medium " + (ok ? "bg-emerald-600" : "bg-rose-600");
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 3500);
+    };
+
+    window.logoutAdmin = () => {
+      sessionStorage.removeItem("mpnb_session");
+      window.location.href = "index.html";
+    };
+
+    window.switchTab = (tab) => {
+      ["users", "docs", "notices", "gallery", "donations", "settings"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById("t-" + t);
+        if (btn) btn.className = t === tab ? "px-4 py-2 rounded-xl text-sm font-bold bg-indigo-900 text-white" : "px-4 py-2 rounded-xl text-sm font-bold bg-white border";
+      });
+      if (tab === "docs") loadDocs();
+      if (tab === "notices") loadNotices();
+      if (tab === "gallery") loadGallery();
+      if (tab === "donations") loadDonations();
+    };
+
+    async function loadUsers() {
+      const snap = await getDocs(collection(db, "users"));
+      allUsers = [];
+      snap.forEach(d => {
+        const u = d.data();
+        if (isSuper || u.district === session.district) allUsers.push(u);
+      });
+      renderUsers();
+    }
+
+    window.renderUsers = () => {
+      const q = (document.getElementById("searchUser").value || "").toLowerCase();
+      const filtered = allUsers.filter(u =>
+        (u.fullName || "").toLowerCase().includes(q) ||
+        (u.mobile || "").includes(q) ||
+        (u.district || "").toLowerCase().includes(q)
+      );
+      const tb = document.getElementById("usersTbody");
+      if (filtered.length === 0) {
+        tb.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-slate-500">कोई कर्मचारी नहीं मिला।</td></tr>`;
+        return;
+      }
+      tb.innerHTML = filtered.map(u => `
+        <tr class="border-b hover:bg-slate-50">
+          <td class="p-2.5 font-bold">${u.fullName}</td>
+          <td class="p-2.5">${u.mobile}</td>
+          <td class="p-2.5">${u.district} / ${u.assembly}</td>
+          <td class="p-2.5">${u.post}</td>
+          <td class="p-2.5">${u.expYears} वर्ष | ${u.eligibility}</td>
+          <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.status==='APPROVED'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700'}">${u.status || 'PENDING'}</span></td>
+          <td class="p-2.5 font-semibold">${u.role || 'user'}</td>
+          <td class="p-2.5 space-x-1 whitespace-nowrap">
+            <button onclick="approveUser('${u.mobile}')" class="bg-emerald-600 text-white px-2 py-1 rounded text-[10px]">Approve</button>
+            ${isSuper ? `<button onclick="toggleDistrictAdmin('${u.mobile}','${u.role}')" class="bg-indigo-700 text-white px-2 py-1 rounded text-[10px]">${u.role==='district_admin'?'हटाएँ एडमिन':'जिला एडमिन बनाएँ'}</button>` : ''}
+            ${isSuper ? `<button onclick="deleteUser('${u.mobile}')" class="bg-rose-600 text-white px-2 py-1 rounded text-[10px]">Delete</button>` : ''}
+          </td>
+        </tr>
+      `).join("");
+    };
+
+    window.approveUser = async (mobile) => {
+      await updateDoc(doc(db, "users", mobile), { status: "APPROVED" });
+      toast("कर्मचारी स्वीकृत हो गया!");
+      loadUsers();
+    };
+
+    window.toggleDistrictAdmin = async (mobile, role) => {
+      const next = role === "district_admin" ? "user" : "district_admin";
+      await updateDoc(doc(db, "users", mobile), { role: next });
+      toast("रोल अपडेट हो गया: " + next);
+      loadUsers();
+    };
+
+    window.deleteUser = async (mobile) => {
+      if (!confirm("क्या आप इस कर्मचारी का रिकॉर्ड हटाना चाहते हैं?")) return;
+      await deleteDoc(doc(db, "users", mobile));
+      toast("रिकॉर्ड हटा दिया गया।");
+      loadUsers();
+    };
+
+    async function loadDocs() {
+      const box = document.getElementById("adminDocsList");
+      const snap = await getDocs(collection(db, "documents"));
+      const rows = [];
+      snap.forEach(d => {
+        const x = { id: d.id, ...d.data() };
+        if (isSuper || x.district === session.district) rows.push(x);
+      });
+      if (rows.length === 0) {
+        box.innerHTML = `<div class="text-slate-500">कोई दस्तावेज़ नहीं मिला।</div>`;
+        return;
+      }
+      box.innerHTML = rows.map(r => `
+        <div class="flex flex-wrap items-center justify-between gap-2 p-3 border rounded-xl bg-slate-50">
+          <div>
+            <div class="font-bold">${r.title} — ${r.fullName || r.mobile}</div>
+            <div class="text-xs text-slate-500">${r.district} | ${r.uploadedAt || ""}</div>
+          </div>
+          <div class="flex gap-2">
+            <a href="${r.url}" target="_blank" class="bg-indigo-900 text-white text-xs px-3 py-1.5 rounded-lg">देखें</a>
+            <button onclick="deleteDocItem('${r.id}','${r.fileId}','${r.district}')" class="bg-rose-600 text-white text-xs px-3 py-1.5 rounded-lg">हटाएँ</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.deleteDocItem = async (docId, fileId, district) => {
+      if (!confirm("क्या आप यह दस्तावेज़ हटाना चाहते हैं?")) return;
+      try {
+        await fetch(GOOGLE_DRIVE_UPLOAD_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "delete", role: session.role, district: session.district, fileId })
+        });
+        await deleteDoc(doc(db, "documents", docId));
+        toast("दस्तावेज़ हटा दिया गया।");
+        loadDocs();
+      } catch (e) {
+        toast("त्रुटि: " + e.message, false);
+      }
+    };
+
+    window.addNotice = async (e) => {
+      e.preventDefault();
+      await addDoc(collection(db, "notices"), {
+        title: document.getElementById("nTitle").value.trim(),
+        body: document.getElementById("nBody").value.trim(),
+        link: document.getElementById("nLink").value.trim(),
+        date: new Date().toLocaleDateString("hi-IN"),
+        createdAt: new Date().toISOString()
+      });
+      e.target.reset();
+      toast("सूचना प्रकाशित हो गई!");
+      loadNotices();
+    };
+
+    async function loadNotices() {
+      const snap = await getDocs(collection(db, "notices"));
+      const rows = [];
+      snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+      document.getElementById("adminNoticesList").innerHTML = rows.map(n => `
+        <div class="bg-white p-4 rounded-xl border flex justify-between items-start gap-3">
+          <div>
+            <div class="font-bold">${n.title}</div>
+            <div class="text-xs text-slate-600">${n.body}</div>
+          </div>
+          <button onclick="deleteNotice('${n.id}')" class="bg-rose-600 text-white text-xs px-3 py-1 rounded-lg">हटाएँ</button>
+        </div>
+      `).join("") || `<div class="text-sm text-slate-500">कोई सूचना नहीं है।</div>`;
+    }
+
+    window.deleteNotice = async (id) => {
+      await deleteDoc(doc(db, "notices", id));
+      toast("सूचना हटाई गई।");
+      loadNotices();
+    };
+
+    window.uploadGalleryPhoto = async (e) => {
+      e.preventDefault();
+      const title = document.getElementById("gTitle").value.trim();
+      const file = document.getElementById("gFile").files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const res = await fetch(GOOGLE_DRIVE_UPLOAD_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "upload",
+            role: session.role,
+            mobile: session.mobile,
+            district: "GALLERY",
+            docType: "GALLERY",
+            fileName: `GALLERY_${Date.now()}_${file.name}`,
+            mimeType: file.type,
+            base64: reader.result.split(",")[1]
+          })
+        });
+        const data = await res.json();
+        if (data.status === "success") {
+          const url = `https://drive.google.com/uc?export=view&id=${data.fileId}`;
+          await addDoc(collection(db, "gallery"), { title, url, fileId: data.fileId, date: new Date().toLocaleDateString("hi-IN"), createdAt: new Date().toISOString() });
+          toast("फ़ोटो गैलरी में जुड़ गई!");
+          e.target.reset();
+          loadGallery();
+        } else {
+          toast("अपलोड त्रुटि: " + data.message, false);
+        }
+      };
+      reader.readAsDataURL(file);
+    };
+
+    async function loadGallery() {
+      const snap = await getDocs(collection(db, "gallery"));
+      const rows = [];
+      snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+      document.getElementById("adminGalleryList").innerHTML = rows.map(p => `
+        <div class="bg-white rounded-xl border overflow-hidden">
+          <img src="${p.url}" class="w-full h-36 object-cover" />
+          <div class="p-2 flex justify-between items-center text-xs">
+            <span class="font-bold truncate">${p.title}</span>
+            <button onclick="deleteGallery('${p.id}')" class="text-rose-600 font-bold">हटाएँ</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.deleteGallery = async (id) => {
+      await deleteDoc(doc(db, "gallery", id));
+      toast("फ़ोटो हटाई गई।");
+      loadGallery();
+    };
+
+    async function loadDonations() {
+      const snap = await getDocs(collection(db, "donations"));
+      let total = 0;
+      const rows = [];
+      snap.forEach(d => {
+        const x = d.data();
+        if (isSuper || x.district === session.district) {
+          total += Number(x.amount || 0);
+          rows.push(x);
+        }
+      });
+      document.getElementById("adminDonationsList").innerHTML =
+        `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 font-bold text-emerald-800 mb-3">कुल डोनेशन: ₹${total}</div>` +
+        (rows.map(r => `
+          <div class="p-3 rounded-xl border bg-slate-50 flex justify-between text-xs">
+            <div><b>${r.fullName}</b> (${r.mobile} | ${r.district}) — ${r.date}</div>
+            <div class="font-bold text-emerald-700">₹${r.amount} (${r.mode} | ${r.ref})</div>
+          </div>
+        `).join("") || `<div class="text-slate-500">कोई डोनेशन रिकॉर्ड नहीं है।</div>`);
+    }
+
+    window.changeSuperAdminPass = async (e) => {
+      e.preventDefault();
+      const np = document.getElementById("newAdminPass").value;
+      await setDoc(doc(db, "settings", "superadmin"), { password: np }, { merge: true });
+      e.target.reset();
+      toast("सुपर एडमिन पासवर्ड बदल दिया गया!");
+    };
+
+    loadUsers();
+  </script>
+</body>
+</html>
