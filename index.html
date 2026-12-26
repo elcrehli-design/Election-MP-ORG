@@ -188,12 +188,12 @@
 
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">मोबाइल नंबर / यूज़र आईडी *</label>
-                <div class="relative">
-                  <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
-                    <i class="fa-solid fa-user"></i>
-                  </span>
-                  <input id="login-id" type="text" required placeholder="10 अंकों का मोबाइल नंबर"
-                    class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none" />
+                <!-- Appointment Order Upload (50 KB - 300 KB) -->
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-bold text-slate-700 mb-1">नियुक्ति आदेश अपलोड (PDF/JPG/PNG, 50 KB से 300 KB) *</label>
+                  <input id="reg-order-file" type="file" accept=".pdf,.jpg,.jpeg,.png" required onchange="validateOrderFile(this, 'reg-file-info')"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-navy-50 file:text-navy-800 hover:file:bg-navy-100" />
+                  <p id="reg-file-info" class="text-[11px] text-slate-500 mt-1">फ़ाइल का आकार अनिवार्य रूप से <b>50 KB से 300 KB</b> के बीच होना चाहिए।</p>
                 </div>
               </div>
 
@@ -434,106 +434,11 @@
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-
-        <!-- Notices & Dynamic Links (Left on PC, Bottom on Mobile) -->
-        <div class="lg:col-span-5 order-2 lg:order-1 space-y-5">
-          <div class="bg-white rounded-3xl shadow-md border border-slate-200 overflow-hidden">
-            <div class="bg-gradient-to-r from-navy-900 to-navy-700 text-white px-5 py-3.5 flex items-center justify-between">
-              <h3 class="font-bold text-sm flex items-center gap-2">
-                <i class="fa-solid fa-bullhorn text-amber-400"></i> मुख्य सूचनाएँ एवं अपडेट्स
-              </h3>
-              <span class="text-[10px] bg-amber-500 text-navy-950 font-extrabold px-2 py-0.5 rounded-full">नवीनतम</span>
-            </div>
-            <div id="public-notices-list" class="p-4 space-y-3 max-h-80 overflow-y-auto"></div>
-          </div>
-
-          <div class="bg-white rounded-3xl shadow-md border border-slate-200 overflow-hidden">
-            <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5">
-              <h3 class="font-bold text-sm text-navy-900 flex items-center gap-2">
-                <i class="fa-solid fa-link text-amber-600"></i> महत्वपूर्ण लिंक एवं पोर्टल विकल्प
-              </h3>
-            </div>
-            <div id="public-links-list" class="p-4 space-y-2.5"></div>
-          </div>
-        </div>
-
-      </div>
-    </main>
-
-    <footer class="bg-navy-950 text-slate-400 text-center py-4 px-4 text-xs mt-auto">
-      © 2026 एमपी निर्वाचन बंधन पोर्टल | सर्वाधिकार सुरक्षित
-    </footer>
-  </div>
-
-  <!-- ==================== LOGGED-IN APP SHELL ==================== -->
-  <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row">
-    <!-- Mobile Drawer Overlay -->
-    <div id="sidebar-overlay" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/60 z-40 hidden lg:hidden"></div>
-
-    <!-- Sidebar -->
-    <aside id="sidebar" class="no-print fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-navy-900 text-slate-200 flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0 shadow-xl">
-      <div class="h-1 flex shrink-0">
-        <div class="flex-1 bg-orange-500"></div>
-        <div class="flex-1 bg-white"></div>
-        <div class="flex-1 bg-emerald-600"></div>
-      </div>
-
-      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-400 shrink-0">
-            <i class="fa-solid fa-landmark-dome text-lg"></i>
-          </div>
-          <div class="min-w-0">
-            <h1 class="text-sm font-extrabold text-white truncate">एमपी निर्वाचन बंधन</h1>
-            <p id="sidebar-role-text" class="text-[10px] text-amber-300 truncate">पोर्टल</p>
-          </div>
-        </div>
-        <button onclick="toggleMobileSidebar(false)" class="lg:hidden text-slate-400 hover:text-white p-1">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
-      </div>
-
-      <nav id="sidebar-nav" class="flex-1 overflow-y-auto py-3 px-2 space-y-1 text-sm font-medium"></nav>
-
-      <div class="p-3 border-t border-white/10 bg-navy-950/60 shrink-0">
-        <button onclick="logout()" class="w-full py-2.5 px-3 rounded-xl bg-rose-600/20 hover:bg-rose-600 text-rose-200 hover:text-white text-xs font-bold flex items-center justify-center gap-2 transition">
-          <i class="fa-solid fa-right-from-bracket"></i> लॉगआउट
-        </button>
-      </div>
-    </aside>
-
-    <!-- Main Content Area -->
-    <div class="flex-1 flex flex-col min-w-0">
-      <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 shadow-sm">
-        <div class="flex items-center gap-3 min-w-0">
-          <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900">
-            <i class="fa-solid fa-bars text-lg"></i>
-          </button>
-          <h2 id="page-title" class="text-base sm:text-lg font-extrabold text-navy-900 truncate">डैशबोर्ड</h2>
-        </div>
-
-        <div class="flex items-center gap-2.5 shrink-0">
-          <div class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-navy-900 flex items-center gap-1.5">
-            <i class="fa-solid fa-user-check text-amber-600"></i>
-            <span id="header-user-name">User</span>
-          </div>
-        </div>
-      </header>
-
-      <main id="main-content" class="print-full flex-1 p-4 sm:p-6 pb-24 lg:pb-10 max-w-[1440px] w-full mx-auto space-y-5"></main>
-    </div>
-
-    <!-- Mobile Bottom Navigation -->
-    <nav id="mobile-bottom-nav" class="no-print lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 flex items-center justify-around py-1.5 px-1 shadow-[0_-2px_10px_rgba(0,0,0,0.06)]"></nav>
-  </div>
-
-  <!-- ==================== SILENT CLOUD SYNC MODULE ==================== -->
+  <!-- ==================== STRICT FIREBASE FIRESTORE MODULE ==================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import {
-      getFirestore, doc, getDoc, setDoc, collection, getDocs, deleteDoc, updateDoc
+      getFirestore, doc, getDoc, setDoc, collection, getDocs, deleteDoc, updateDoc, query, where
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -546,87 +451,182 @@
       measurementId: "G-3GN34HDDGP"
     };
 
-    let db = null;
-    let isReady = false;
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
 
-    try {
-      const app = initializeApp(firebaseConfig);
-      db = getFirestore(app);
-      isReady = true;
-
-      // Sync employees silently
-      const empSnap = await getDocs(collection(db, "employees"));
-      if (!empSnap.empty) {
-        const remote = [];
-        empSnap.forEach(d => remote.push({ id: d.id, ...d.data() }));
-        if (window.mergeRemoteEmployees) window.mergeRemoteEmployees(remote);
+    function formatFirebaseError(err) {
+      const code = (err && err.code) ? err.code : '';
+      const msg = (err && err.message) ? err.message : String(err);
+      if (code === 'permission-denied' || msg.toLowerCase().includes('permission')) {
+        return `Firestore अनुमति अस्वीकृत (permission-denied): कृपया Firebase Console में Firestore Rules अपडेट करें। विवरण: ${msg}`;
       }
-
-      // Sync documents metadata silently
-      const docSnap = await getDocs(collection(db, "documents"));
-      if (!docSnap.empty) {
-        const remoteDocs = [];
-        docSnap.forEach(d => remoteDocs.push({ id: d.id, ...d.data() }));
-        if (window.mergeRemoteDocuments) window.mergeRemoteDocuments(remoteDocs);
+      if (code === 'unavailable' || msg.toLowerCase().includes('network')) {
+        return `नेटवर्क त्रुटि: सर्वर से संपर्क नहीं हो पा रहा है। कृपया इंटरनेट कनेक्शन जांचें।`;
       }
-
-      // Sync portal settings silently
-      const cfgSnap = await getDoc(doc(db, "settings", "portal"));
-      if (cfgSnap.exists()) {
-        const data = cfgSnap.data();
-        if (data.adminPassword) {
-          window.state.adminPassword = data.adminPassword;
-          localStorage.setItem('mp_nb_admin_pwd', data.adminPassword);
-        }
-        if (Array.isArray(data.notices)) {
-          window.state.notices = data.notices;
-          localStorage.setItem('mp_nb_notices', JSON.stringify(data.notices));
-        }
-        if (Array.isArray(data.links)) {
-          window.state.links = data.links;
-          localStorage.setItem('mp_nb_links', JSON.stringify(data.links));
-        }
-        if (window.renderPublicSections) window.renderPublicSections();
-      }
-    } catch (e) {
-      isReady = false;
+      return `त्रुटि (${code || 'error'}): ${msg}`;
     }
 
-    window.syncSaveEmployee = async function(emp) {
-      if (!isReady || !db) return;
-      try { await setDoc(doc(db, "employees", emp.id), emp); } catch (e) {}
-    };
-
-    window.syncUpdateEmployee = async function(empId, updates) {
-      if (!isReady || !db) return;
-      try { await updateDoc(doc(db, "employees", empId), updates); } catch (e) {}
-    };
-
-    window.syncDeleteEmployee = async function(empId) {
-      if (!isReady || !db) return;
-      try { await deleteDoc(doc(db, "employees", empId)); } catch (e) {}
-    };
-
-    window.syncSaveDocument = async function(docObj) {
-      if (!isReady || !db) return;
-      try { await setDoc(doc(db, "documents", docObj.id), docObj); } catch (e) {}
-    };
-
-    window.syncDeleteDocument = async function(docId) {
-      if (!isReady || !db) return;
-      try { await deleteDoc(doc(db, "documents", docId)); } catch (e) {}
-    };
-
-    window.syncSaveSettings = async function() {
-      if (!isReady || !db) return;
+    // Load portal settings & notices directly from Firestore
+    window.loadPortalFromFirestore = async function() {
       try {
-        await setDoc(doc(db, "settings", "portal"), {
-          adminPassword: window.state.adminPassword,
-          notices: window.state.notices,
-          links: window.state.links
-        });
-      } catch (e) {}
+        const cfgSnap = await getDoc(doc(db, "settings", "admin"));
+        if (cfgSnap.exists()) {
+          const data = cfgSnap.data();
+          if (data.adminPassword) window.state.adminPassword = data.adminPassword;
+        }
+        const linksSnap = await getDoc(doc(db, "settings", "links"));
+        if (linksSnap.exists() && Array.isArray(linksSnap.data().items)) {
+          window.state.links = linksSnap.data().items;
+        }
+        const noticeSnap = await getDocs(collection(db, "notices"));
+        const remoteNotices = [];
+        noticeSnap.forEach(d => remoteNotices.push({ id: d.id, ...d.data() }));
+        if (remoteNotices.length > 0) {
+          remoteNotices.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+          window.state.notices = remoteNotices;
+        }
+        if (window.renderPublicSections) window.renderPublicSections();
+      } catch (err) {
+        if (window.showToast) window.showToast(formatFirebaseError(err), 'error');
+      }
     };
+
+    // Load all employees directly from Firestore
+    window.fbLoadEmployees = async function() {
+      try {
+        const snap = await getDocs(collection(db, "employees"));
+        const list = [];
+        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        list.sort((a, b) => (a.srNo || 0) - (b.srNo || 0));
+        window.state.employees = list;
+        if (window.updateRegSrNo) window.updateRegSrNo();
+        return list;
+      } catch (err) {
+        throw new Error(formatFirebaseError(err));
+      }
+    };
+
+    // Check duplicate mobile or aadhaar directly in Firestore
+    window.fbCheckDuplicate = async function(mobile, aadhaar) {
+      try {
+        const qMob = query(collection(db, "employees"), where("mobile", "==", mobile));
+        const mobSnap = await getDocs(qMob);
+        if (!mobSnap.empty) return { duplicate: true, field: 'मोबाइल नंबर' };
+
+        const qAad = query(collection(db, "employees"), where("aadhaar", "==", aadhaar));
+        const aadSnap = await getDocs(qAad);
+        if (!aadSnap.empty) return { duplicate: true, field: 'आधार नंबर' };
+
+        return { duplicate: false };
+      } catch (err) {
+        throw new Error(formatFirebaseError(err));
+      }
+    };
+
+    // Find employee by mobile directly in Firestore (for Login / Forgot Password)
+    window.fbGetEmployeeByMobile = async function(mobile) {
+      try {
+        const qMob = query(collection(db, "employees"), where("mobile", "==", mobile));
+        const snap = await getDocs(qMob);
+        if (snap.empty) return null;
+        const d = snap.docs[0];
+        return { id: d.id, ...d.data() };
+      } catch (err) {
+        throw new Error(formatFirebaseError(err));
+      }
+    };
+
+    // Strict Save Employee to Firestore
+    window.fbSaveEmployee = async function(emp) {
+      try {
+        await setDoc(doc(db, "employees", emp.id), emp);
+      } catch (err) {
+        throw new Error(formatFirebaseError(err));
+      }
+    };
+
+    // Strict Update Employee in Firestore
+    window.fbUpdateEmployee = async function(empId, updates) {
+      try {
+        await updateDoc(doc(db, "employees", empId), updates);
+      } catch (err) {
+        throw new Error(formatFirebaseError(err));
+      }
+    };
+
+    // Strict Delete Employee in Firestore
+    window.fbDeleteEmployee = async function(empId) {
+      try {
+        await deleteDoc(doc(db, "employees", empId));
+      } catch (err) {
+        throw new Error(formatFirebaseError(err));
+      }
+    };
+
+    // Documents metadata in Firestore
+    window.fbLoadDocuments = async function() {
+      try {
+        const snap = await getDocs(collection(db, "documents"));
+        const list = [];
+        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        window.state.documents = list;
+        return list;
+      } catch (err) {
+        throw new Error(formatFirebaseError(err));
+      }
+    };
+
+    window.fbSaveDocument = async function(docObj) {
+      try {
+        await setDoc(doc(db, "documents", docObj.id), docObj);
+      } catch (err) {
+        throw new Error(formatFirebaseError(err));
+      }
+    };
+
+    window.fbDeleteDocument = async function(docId) {
+      try {
+        await deleteDoc(doc(db, "documents", docId));
+      } catch (err) {
+        throw new Error(formatFirebaseError(err));
+      }
+    };
+
+    // Notices & Admin Settings in Firestore
+    window.fbSaveNotice = async function(notice) {
+      try {
+        await setDoc(doc(db, "notices", notice.id), notice);
+      } catch (err) {
+        throw new Error(formatFirebaseError(err));
+      }
+    };
+
+    window.fbDeleteNotice = async function(noticeId) {
+      try {
+        await deleteDoc(doc(db, "notices", noticeId));
+      } catch (err) {
+        throw new Error(formatFirebaseError(err));
+      }
+    };
+
+    window.fbSaveAdminPassword = async function(newPassword) {
+      try {
+        await setDoc(doc(db, "settings", "admin"), { adminPassword: newPassword }, { merge: true });
+      } catch (err) {
+        throw new Error(formatFirebaseError(err));
+      }
+    };
+
+    window.fbSaveLinks = async function(linksArray) {
+      try {
+        await setDoc(doc(db, "settings", "links"), { items: linksArray }, { merge: true });
+      } catch (err) {
+        throw new Error(formatFirebaseError(err));
+      }
+    };
+
+    // Initial load
+    window.loadPortalFromFirestore();
   </script>
 
   <!-- ==================== MAIN APPLICATION SCRIPT ==================== -->
@@ -653,7 +653,7 @@
     ];
 
     const DEFAULT_NOTICES = [
-      { id: 'N1', date: '26/12/2026', title: 'कर्मचारी पंजीकरण सूचना', text: 'समस्त सहायक प्रोग्रामर, डेटा एंट्री ऑपरेटर एवं भृत्य अपना नया रजिस्ट्रेशन आधार नंबर एवं 150 KB से 300 KB के नियुक्ति आदेश के साथ पूर्ण करें।' },
+      { id: 'N1', date: '26/12/2026', title: 'कर्मचारी पंजीकरण सूचना', text: 'समस्त सहायक प्रोग्रामर, डेटा एंट्री ऑपरेटर एवं भृत्य अपना नया रजिस्ट्रेशन आधार नंबर एवं 50 KB से 300 KB के नियुक्ति आदेश के साथ पूर्ण करें।' },
       { id: 'N2', date: '20/12/2026', title: 'पात्रता सत्यापन नियम', text: 'सहायक प्रोग्रामर एवं डेटा एंट्री ऑपरेटर हेतु 5+ वर्ष अनुभव, CPCT उत्तीर्ण एवं न्यूनतम स्नातक अनिवार्य है।' }
     ];
 
@@ -662,13 +662,13 @@
       { id: 'L2', title: 'भारत निर्वाचन आयोग (ECI)', url: 'https://www.eci.gov.in' }
     ];
 
-    // No demo employees — starts completely empty
+    // No demo employees & no silent localStorage fallback for data
     window.state = {
-      adminPassword: localStorage.getItem('mp_nb_admin_pwd') || '1234',
-      employees: JSON.parse(localStorage.getItem('mp_nb_employees')) || [],
-      documents: JSON.parse(localStorage.getItem('mp_nb_documents')) || [],
-      notices: JSON.parse(localStorage.getItem('mp_nb_notices')) || DEFAULT_NOTICES,
-      links: JSON.parse(localStorage.getItem('mp_nb_links')) || DEFAULT_LINKS,
+      adminPassword: '1234',
+      employees: [],
+      documents: [],
+      notices: DEFAULT_NOTICES,
+      links: DEFAULT_LINKS,
       currentUser: null,
       currentPage: 'dashboard',
       verifiedForgotEmpId: null,
@@ -778,27 +778,27 @@
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
-    }
-
-    // Strict 150 KB to 300 KB Validation
+    // Strict 50 KB to 300 KB Validation (50 * 1024 to 300 * 1024 bytes)
     function validateOrderFile(input, infoId) {
       const infoEl = document.getElementById(infoId);
       const file = input.files && input.files[0];
       if (!file) {
         if (infoEl) {
-          infoEl.innerHTML = 'फ़ाइल का आकार अनिवार्य रूप से <b>150 KB से 300 KB</b> के बीच होना चाहिए।';
+          infoEl.innerHTML = 'फ़ाइल का आकार अनिवार्य रूप से <b>50 KB से 300 KB</b> के बीच होना चाहिए।';
           infoEl.className = 'text-[11px] text-slate-500 mt-1';
         }
         return false;
       }
+      const minBytes = 50 * 1024;
+      const maxBytes = 300 * 1024;
       const sizeKB = Math.round(file.size / 1024);
-      if (sizeKB < 150 || sizeKB > 300) {
+      if (file.size < minBytes || file.size > maxBytes) {
         input.value = '';
         if (infoEl) {
-          infoEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> अमान्य फ़ाइल आकार (${sizeKB} KB)! कृपया <b>150 KB से 300 KB</b> के बीच की फ़ाइल चुनें।`;
+          infoEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> अमान्य फ़ाइल आकार (${sizeKB} KB)! कृपया <b>50 KB से 300 KB</b> के बीच की फ़ाइल चुनें।`;
           infoEl.className = 'text-[11px] text-rose-600 font-bold mt-1';
         }
-        showToast(`फ़ाइल आकार ${sizeKB} KB है। केवल 150 KB से 300 KB मान्य है।`, 'error');
+        showToast(`फ़ाइल आकार ${sizeKB} KB है। केवल 50 KB से 300 KB मान्य है।`, 'error');
         return false;
       }
       if (infoEl) {
@@ -949,37 +949,38 @@
         showToast('कृपया ठीक 10 अंकों का मान्य मोबाइल नंबर दर्ज करें।', 'error');
         return;
       }
-      if (state.employees.some(emp => emp.mobile === mobile)) {
-        showToast('यह मोबाइल नंबर पहले से पंजीकृत है! डबल रजिस्ट्रेशन की अनुमति नहीं है।', 'error');
-        return;
-      }
-      if (state.employees.some(emp => emp.aadhaar === aadhaar)) {
-        showToast('यह आधार नंबर पहले से पंजीकृत है! डबल रजिस्ट्रेशन की अनुमति नहीं है।', 'error');
-        return;
-      }
       if (!file) {
-        showToast('कृपया 150 KB से 300 KB का नियुक्ति आदेश अपलोड करें।', 'error');
+        showToast('कृपया 50 KB से 300 KB का नियुक्ति आदेश अपलोड करें।', 'error');
         return;
       }
       const sizeKB = Math.round(file.size / 1024);
-      if (sizeKB < 150 || sizeKB > 300) {
-        showToast(`फ़ाइल आकार ${sizeKB} KB है। केवल 150 KB से 300 KB मान्य है।`, 'error');
+      if (file.size < 50 * 1024 || file.size > 300 * 1024) {
+        showToast(`फ़ाइल आकार ${sizeKB} KB है। केवल 50 KB से 300 KB मान्य है।`, 'error');
         return;
       }
 
       const btn = document.getElementById('reg-submit-btn');
       const originalText = btn.innerHTML;
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> सबमिट हो रहा है...';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> जाँच व सबमिट हो रहा है...';
 
-      const district = document.getElementById('reg-district').value.toUpperCase();
-      const post = document.getElementById('reg-post').value;
-      let uploadedDocUrl = '';
-      let uploadedFileId = 'DOC' + Date.now();
+      try {
+        // 1. Strict Duplicate Check directly against Firebase Firestore
+        const dup = await window.fbCheckDuplicate(mobile, aadhaar);
+        if (dup.duplicate) {
+          showToast(`यह ${dup.field} पहले से पंजीकृत है! डबल रजिस्ट्रेशन की अनुमति नहीं है।`, 'error');
+          btn.disabled = false;
+          btn.innerHTML = originalText;
+          return;
+        }
 
-      // Upload to Google Drive if URL configured
-      if (GOOGLE_DRIVE_UPLOAD_URL && GOOGLE_DRIVE_UPLOAD_URL.trim() !== '') {
-        try {
+        const district = document.getElementById('reg-district').value.toUpperCase();
+        const post = document.getElementById('reg-post').value;
+        let uploadedDocUrl = '';
+        let uploadedFileId = 'DOC' + Date.now();
+
+        // 2. Upload to Google Drive if URL configured
+        if (GOOGLE_DRIVE_UPLOAD_URL && GOOGLE_DRIVE_UPLOAD_URL.trim() !== '') {
           const base64 = await fileToBase64(file);
           const resp = await fetch(GOOGLE_DRIVE_UPLOAD_URL.trim(), {
             method: 'POST',
@@ -998,69 +999,74 @@
           if (result && result.status === 'success') {
             uploadedDocUrl = result.url || '';
             uploadedFileId = result.fileId || uploadedFileId;
+          } else {
+            throw new Error(result && result.message ? result.message : 'Google Drive अपलोड विफल रहा।');
           }
-        } catch (err) {
-          // Graceful continuation if upload endpoint is unreachable
         }
+
+        // 3. Calculate next Sr. No. from Firestore
+        const existing = await window.fbLoadEmployees();
+        const emp = {
+          id: 'EMP' + Date.now(),
+          srNo: existing.length + 1,
+          district,
+          assembly: document.getElementById('reg-assembly').value.trim().toUpperCase(),
+          officeType: document.getElementById('reg-office').value,
+          post,
+          fullName: document.getElementById('reg-name').value.trim().toUpperCase(),
+          aadhaar,
+          mobile,
+          password,
+          dob: document.getElementById('reg-dob').value,
+          joiningDate: document.getElementById('reg-joining').value,
+          education: document.getElementById('reg-edu').value,
+          cpctStatus: post === 'भृत्य' ? 'NA' : document.getElementById('reg-cpct').value,
+          cpctScore: post === 'भृत्य' ? '' : document.getElementById('reg-cpct-score').value.trim().toUpperCase(),
+          cpctDate: post === 'भृत्य' ? '' : document.getElementById('reg-cpct-date').value,
+          technicalQualification: document.getElementById('reg-tech').value.trim().toUpperCase(),
+          appointmentOrderUrl: uploadedDocUrl,
+          appointmentOrderName: file.name,
+          appointmentOrderSizeKB: sizeKB,
+          isDistrictAdmin: false,
+          approvalStatus: 'Pending',
+          createdAt: new Date().toISOString()
+        };
+
+        const docRecord = {
+          id: uploadedFileId,
+          fileId: uploadedFileId,
+          ownerMobile: mobile,
+          ownerName: emp.fullName,
+          district,
+          docType: 'APPOINTMENT_ORDER',
+          fileName: `${mobile}_APPOINTMENT_ORDER_${file.name}`,
+          sizeKB,
+          url: uploadedDocUrl,
+          uploadedAt: new Date().toISOString()
+        };
+
+        // 4. STRICT WRITE TO FIREBASE FIRESTORE (throws error if fails — NO fake success!)
+        await window.fbSaveEmployee(emp);
+        await window.fbSaveDocument(docRecord);
+
+        state.employees.push(emp);
+        state.documents.unshift(docRecord);
+
+        showToast('आपका रजिस्ट्रेशन सफलतापूर्वक सेव हो गया! अब मोबाइल नंबर व पासवर्ड से लॉगिन करें।', 'success');
+        document.getElementById('form-register').reset();
+        document.getElementById('reg-file-info').innerHTML = 'फ़ाइल का आकार अनिवार्य रूप से <b>50 KB से 300 KB</b> के बीच होना चाहिए।';
+        document.getElementById('reg-file-info').className = 'text-[11px] text-slate-500 mt-1';
+        showAuthTab('login');
+        document.getElementById('login-id').value = mobile;
+      } catch (err) {
+        showToast(err.message || 'रजिस्ट्रेशन सेव करने में त्रुटि आई।', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
       }
-
-      const emp = {
-        id: 'EMP' + Date.now(),
-        srNo: state.employees.length + 1,
-        district,
-        assembly: document.getElementById('reg-assembly').value.trim().toUpperCase(),
-        officeType: document.getElementById('reg-office').value,
-        post,
-        fullName: document.getElementById('reg-name').value.trim().toUpperCase(),
-        aadhaar,
-        mobile,
-        password,
-        dob: document.getElementById('reg-dob').value,
-        joiningDate: document.getElementById('reg-joining').value,
-        education: document.getElementById('reg-edu').value,
-        cpctStatus: post === 'भृत्य' ? 'NA' : document.getElementById('reg-cpct').value,
-        cpctScore: post === 'भृत्य' ? '' : document.getElementById('reg-cpct-score').value.trim().toUpperCase(),
-        cpctDate: post === 'भृत्य' ? '' : document.getElementById('reg-cpct-date').value,
-        technicalQualification: document.getElementById('reg-tech').value.trim().toUpperCase(),
-        appointmentOrderUrl: uploadedDocUrl,
-        appointmentOrderName: file.name,
-        appointmentOrderSizeKB: sizeKB,
-        isDistrictAdmin: false,
-        approvalStatus: 'Pending',
-        createdAt: new Date().toISOString()
-      };
-
-      const docRecord = {
-        id: uploadedFileId,
-        fileId: uploadedFileId,
-        ownerMobile: mobile,
-        ownerName: emp.fullName,
-        district,
-        docType: 'APPOINTMENT_ORDER',
-        fileName: `${mobile}_APPOINTMENT_ORDER_${file.name}`,
-        sizeKB,
-        url: uploadedDocUrl,
-        uploadedAt: new Date().toISOString()
-      };
-
-      state.employees.push(emp);
-      state.documents.unshift(docRecord);
-      persistState();
-      if (window.syncSaveEmployee) window.syncSaveEmployee(emp);
-      if (window.syncSaveDocument) window.syncSaveDocument(docRecord);
-
-      btn.disabled = false;
-      btn.innerHTML = originalText;
-
-      showToast('आपका रजिस्ट्रेशन सफल रहा! अब मोबाइल नंबर व पासवर्ड से लॉगिन करें।', 'success');
-      document.getElementById('form-register').reset();
-      document.getElementById('reg-file-info').innerHTML = 'फ़ाइल का आकार अनिवार्य रूप से <b>150 KB से 300 KB</b> के बीच होना चाहिए।';
-      document.getElementById('reg-file-info').className = 'text-[11px] text-slate-500 mt-1';
-      showAuthTab('login');
-      document.getElementById('login-id').value = mobile;
     }
 
-    function handleLogin(e) {
+    async function handleLogin(e) {
       e.preventDefault();
       const id = document.getElementById('login-id').value.trim();
       const pwd = document.getElementById('login-password').value;
@@ -1068,6 +1074,12 @@
       if (id.toLowerCase() === 'admin') {
         if (pwd === state.adminPassword) {
           state.currentUser = { role: 'superadmin', name: 'सुपर एडमिन', id: 'admin' };
+          try {
+            await window.fbLoadEmployees();
+            await window.fbLoadDocuments();
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
           enterApp();
           showToast('सुपर एडमिन पैनल में आपका स्वागत है।', 'success');
         } else {
@@ -1076,28 +1088,34 @@
         return;
       }
 
-      const user = state.employees.find(emp => emp.mobile === id);
-      if (!user) {
-        showToast('यह मोबाइल नंबर पंजीकृत नहीं है। कृपया पहले रजिस्ट्रेशन करें।', 'error');
-        return;
-      }
-      if (user.password !== pwd) {
-        showToast('गलत पासवर्ड! पासवर्ड भूल गए विकल्प से नया पासवर्ड बनाएं।', 'error');
-        return;
-      }
+      try {
+        const user = await window.fbGetEmployeeByMobile(id);
+        if (!user) {
+          showToast('यह मोबाइल नंबर पंजीकृत नहीं है। कृपया पहले रजिस्ट्रेशन करें।', 'error');
+          return;
+        }
+        if (user.password !== pwd) {
+          showToast('गलत पासवर्ड! पासवर्ड भूल गए विकल्प से नया पासवर्ड बनाएं।', 'error');
+          return;
+        }
 
-      state.currentUser = {
-        role: user.isDistrictAdmin ? 'district_admin' : 'user',
-        name: user.fullName,
-        mobile: user.mobile,
-        district: user.district,
-        empId: user.id
-      };
-      enterApp();
-      showToast(`स्वागत है, ${user.fullName}!`, 'success');
+        state.currentUser = {
+          role: user.isDistrictAdmin ? 'district_admin' : 'user',
+          name: user.fullName,
+          mobile: user.mobile,
+          district: user.district,
+          empId: user.id
+        };
+        await window.fbLoadEmployees();
+        await window.fbLoadDocuments();
+        enterApp();
+        showToast(`स्वागत है, ${user.fullName}!`, 'success');
+      } catch (err) {
+        showToast(err.message || 'लॉगिन करने में त्रुटि आई।', 'error');
+      }
     }
 
-    function handleForgotVerify(e) {
+    async function handleForgotVerify(e) {
       e.preventDefault();
       const mobile = document.getElementById('fg-mobile').value.trim();
       const dobInput = document.getElementById('fg-dob').value.trim();
@@ -1112,19 +1130,22 @@
         return;
       }
 
-      const emp = state.employees.find(x => x.mobile === mobile && x.post === post && dobToDDMMYYYY(x.dob) === dobInput);
-      if (!emp) {
-        showToast('विवरण मेल नहीं खाया! कृपया सही मोबाइल नंबर, जन्मतिथि (DDMMYYYY) एवं पद जांचें।', 'error');
-        return;
+      try {
+        const emp = await window.fbGetEmployeeByMobile(mobile);
+        if (!emp || emp.post !== post || dobToDDMMYYYY(emp.dob) !== dobInput) {
+          showToast('विवरण मेल नहीं खाया! कृपया सही मोबाइल नंबर, जन्मतिथि (DDMMYYYY) एवं पद जांचें।', 'error');
+          return;
+        }
+        state.verifiedForgotEmpId = emp.id;
+        document.getElementById('forgot-step-1').classList.add('hidden');
+        document.getElementById('forgot-step-2').classList.remove('hidden');
+        showToast('विवरण सत्यापित! अब नया पासवर्ड दर्ज करें।', 'success');
+      } catch (err) {
+        showToast(err.message || 'सत्यापन में त्रुटि आई।', 'error');
       }
-
-      state.verifiedForgotEmpId = emp.id;
-      document.getElementById('forgot-step-1').classList.add('hidden');
-      document.getElementById('forgot-step-2').classList.remove('hidden');
-      showToast('विवरण सत्यापित! अब नया पासवर्ड दर्ज करें।', 'success');
     }
 
-    function handleForgotReset() {
+    async function handleForgotReset() {
       const p1 = document.getElementById('fg-new-pwd').value;
       const p2 = document.getElementById('fg-confirm-pwd').value;
       if (!p1 || p1.length < 4) {
@@ -1135,203 +1156,13 @@
         showToast('दोनों पासवर्ड एक समान नहीं हैं।', 'error');
         return;
       }
-      const emp = state.employees.find(x => x.id === state.verifiedForgotEmpId);
-      if (!emp) return;
-      emp.password = p1;
-      persistState();
-      if (window.syncUpdateEmployee) window.syncUpdateEmployee(emp.id, { password: p1 });
-      showToast('नया पासवर्ड सफलतापूर्वक सेट हो गया! अब लॉगिन करें।', 'success');
-      showAuthTab('login');
-      document.getElementById('login-id').value = emp.mobile;
-    }
-
-    // ==================== APP SHELL & NAVIGATION ====================
-    function enterApp() {
-      document.getElementById('auth-screen').classList.add('hidden');
-      document.getElementById('app-shell').classList.remove('hidden');
-      document.getElementById('header-user-name').textContent = state.currentUser.name;
-      const roleLabel = state.currentUser.role === 'superadmin'
-        ? 'सुपर एडमिन'
-        : state.currentUser.role === 'district_admin'
-          ? `जिला एडमिन (${state.currentUser.district})`
-          : 'कर्मचारी';
-      document.getElementById('sidebar-role-text').textContent = roleLabel;
-      navigate(state.currentUser.role === 'user' ? 'profile' : 'dashboard');
-    }
-
-    function logout() {
-      state.currentUser = null;
-      document.getElementById('app-shell').classList.add('hidden');
-      document.getElementById('auth-screen').classList.remove('hidden');
-      document.getElementById('form-login').reset();
-      showAuthTab('login');
-      showToast('आप सफलतापूर्वक लॉगआउट हो गए।', 'info');
-    }
-
-    function toggleMobileSidebar(open) {
-      const sb = document.getElementById('sidebar');
-      const ov = document.getElementById('sidebar-overlay');
-      if (open) { sb.classList.remove('-translate-x-full'); ov.classList.remove('hidden'); }
-      else { sb.classList.add('-translate-x-full'); ov.classList.add('hidden'); }
-    }
-
-    function getNavItems() {
-      const role = state.currentUser.role;
-      const items = [];
-      if (role === 'superadmin' || role === 'district_admin') {
-        items.push({ id: 'dashboard', icon: 'fa-chart-pie', label: 'डैशबोर्ड', short: 'डैशबोर्ड' });
-        items.push({ id: 'employees', icon: 'fa-users', label: 'कर्मचारी सूची', short: 'कर्मचारी' });
-      }
-      if (role !== 'superadmin') {
-        items.push({ id: 'profile', icon: 'fa-id-card', label: 'मेरा प्रोफाइल', short: 'प्रोफाइल' });
-      }
-      items.push({ id: 'documents', icon: 'fa-folder-open', label: 'दस्तावेज़ प्रबंधन', short: 'दस्तावेज़' });
-      items.push({ id: 'notices', icon: 'fa-bullhorn', label: 'सूचनाएँ व लिंक', short: 'सूचनाएँ' });
-      if (role === 'superadmin') {
-        items.push({ id: 'settings', icon: 'fa-gear', label: 'एडमिन सेटिंग्स', short: 'सेटिंग्स' });
-      }
-      return items;
-    }
-
-    function buildNavigation() {
-      const items = getNavItems();
-      document.getElementById('sidebar-nav').innerHTML = items.map(it => `
-        <button onclick="navigate('${it.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-slate-300 hover:bg-white/10 hover:text-white transition ${state.currentPage === it.id ? 'nav-active' : ''}">
-          <i class="fa-solid ${it.icon} w-5 text-center ${state.currentPage === it.id ? 'text-amber-400' : 'text-slate-400'}"></i>
-          <span class="truncate">${it.label}</span>
-        </button>
-      `).join('');
-
-      document.getElementById('mobile-bottom-nav').innerHTML = items.slice(0, 5).map(it => `
-        <button onclick="navigate('${it.id}')" class="flex flex-col items-center justify-center gap-0.5 px-2 py-1 text-[10px] font-bold ${state.currentPage === it.id ? 'text-navy-700' : 'text-slate-500'}">
-          <i class="fa-solid ${it.icon} text-base"></i>
-          <span>${it.short}</span>
-        </button>
-      `).join('');
-    }
-
-    function navigate(page) {
-      state.currentPage = page;
-      toggleMobileSidebar(false);
-      buildNavigation();
-      const titles = {
-        dashboard: 'डैशबोर्ड एवं स्वीकृत पद सारांश',
-        employees: 'कर्मचारी सूची एवं प्रबंधन',
-        profile: 'मेरा प्रोफाइल विवरण',
-        documents: 'दस्तावेज़ प्रबंधन',
-        notices: 'मुख्य सूचनाएँ एवं लिंक',
-        settings: 'पेज व एडमिन सेटिंग्स'
-      };
-      document.getElementById('page-title').textContent = titles[page] || 'डैशबोर्ड';
-      const main = document.getElementById('main-content');
-      if (page === 'dashboard') renderDashboardView(main);
-      else if (page === 'employees') renderEmployeesView(main);
-      else if (page === 'profile') renderMyProfileView(main);
-      else if (page === 'documents') renderDocumentsView(main);
-      else if (page === 'notices') renderNoticesView(main);
-      else if (page === 'settings') renderAdminSettingsView(main);
-    }
-
-    // ==================== DASHBOARD VIEW (Chart.js + Sanctioned 07/06/2016) ====================
-    function renderDashboardView(el) {
-      const isSuper = state.currentUser.role === 'superadmin';
-      const scoped = isSuper ? state.employees : state.employees.filter(e => e.district === state.currentUser.district);
-      const workingByPost = {
-        'सहायक प्रोग्रामर': scoped.filter(e => e.post === 'सहायक प्रोग्रामर').length,
-        'डेटा एंट्री ऑपरेटर': scoped.filter(e => e.post === 'डेटा एंट्री ऑपरेटर').length,
-        'भृत्य': scoped.filter(e => e.post === 'भृत्य').length
-      };
-      const totalWorking = scoped.length;
-      const totalVacant = isSuper ? TOTAL_SANCTIONED - totalWorking : null;
-      const overAlert = isSuper && Object.keys(SANCTIONED_POSTS).some(p => workingByPost[p] > SANCTIONED_POSTS[p]);
-      const eligibleCount = scoped.filter(e => getEligibility(e).eligible).length;
-
-      el.innerHTML = `
-        ${overAlert ? `
-          <div class="bg-rose-600 text-white px-4 py-3 rounded-2xl shadow-md flex items-center gap-3 text-xs sm:text-sm font-bold">
-            <i class="fa-solid fa-triangle-exclamation text-xl animate-pulse"></i>
-            <span>चेतावनी: एक या अधिक पदों पर कार्यरत संख्या स्वीकृत पद संख्या से अधिक हो गई है!</span>
-          </div>
-        ` : ''}
-
-        <div class="bg-navy-900 text-white rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div class="text-xs text-amber-300 font-bold">आधार आदेश दिनांक 07/06/2016</div>
-            <h3 class="text-lg font-extrabold mt-0.5">${isSuper ? 'प्रदेश स्तरीय स्वीकृत बनाम कार्यरत विवरण' : `जिला: ${state.currentUser.district} सारांश`}</h3>
-          </div>
-          <div class="flex flex-wrap gap-2 no-print">
-            <button onclick="exportExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
-              <i class="fa-solid fa-file-excel"></i> Excel रिपोर्ट
-            </button>
-            <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center gap-1.5">
-              <i class="fa-solid fa-print"></i> प्रिंट / PDF
-            </button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-            <div class="text-xs font-bold text-slate-500">कुल स्वीकृत पद (राज्य)</div>
-            <div class="text-2xl font-extrabold text-navy-900 mt-1">${TOTAL_SANCTIONED}</div>
-          </div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-            <div class="text-xs font-bold text-slate-500">कुल कार्यरत (Working)</div>
-            <div class="text-2xl font-extrabold text-navy-700 mt-1">${totalWorking}</div>
-          </div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-            <div class="text-xs font-bold text-slate-500">${isSuper ? 'कुल रिक्त पद (Vacant)' : 'अनुमोदित (Approved)'}</div>
-            <div class="text-2xl font-extrabold ${isSuper && totalVacant < 0 ? 'text-rose-600' : 'text-amber-600'} mt-1">${isSuper ? totalVacant : scoped.filter(e => e.approvalStatus === 'Approved').length}</div>
-          </div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-            <div class="text-xs font-bold text-slate-500">समग्र पात्र कर्मचारी</div>
-            <div class="text-2xl font-extrabold text-emerald-600 mt-1">${eligibleCount}</div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-            <h4 class="font-bold text-sm text-navy-900 mb-3">पदवार स्वीकृत बनाम कार्यरत तुलना</h4>
-            <div class="h-64"><canvas id="chart-bar"></canvas></div>
-          </div>
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-            <h4 class="font-bold text-sm text-navy-900 mb-3">पात्रता स्थिति अनुपात</h4>
-            <div class="h-64 flex items-center justify-center"><canvas id="chart-doughnut"></canvas></div>
-          </div>
-        </div>
-      `;
-
-      // Render Charts
-      Object.values(state.charts).forEach(c => { try { c.destroy(); } catch (e) {} });
-      state.charts = {};
-
-      const barCtx = document.getElementById('chart-bar');
-      if (barCtx) {
-        state.charts.bar = new Chart(barCtx, {
-          type: 'bar',
-          data: {
-            labels: ['सहायक प्रोग्रामर', 'डेटा एंट्री ऑपरेटर', 'भृत्य'],
-            datasets: [
-              { label: 'स्वीकृत', data: [281, 792, 51], backgroundColor: '#1e3a8a', borderRadius: 6 },
-              { label: 'कार्यरत', data: [workingByPost['सहायक प्रोग्रामर'], workingByPost['डेटा एंट्री ऑपरेटर'], workingByPost['भृत्य']], backgroundColor: '#d97706', borderRadius: 6 }
-            ]
-          },
-          options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
-        });
-      }
-
-      const dCtx = document.getElementById('chart-doughnut');
-      if (dCtx) {
-        state.charts.doughnut = new Chart(dCtx, {
-          type: 'doughnut',
-          data: {
-            labels: ['पात्र (Eligible)', 'अपात्र (Ineligible)'],
-            datasets: [{
-              data: [eligibleCount, Math.max(0, totalWorking - eligibleCount)],
-              backgroundColor: ['#059669', '#e11d48']
-            }]
-          },
-          options: { responsive: true, maintainAspectRatio: false }
-        });
+      try {
+        await window.fbUpdateEmployee(state.verifiedForgotEmpId, { password: p1 });
+        showToast('नया पासवर्ड सफलतापूर्वक सेट हो गया! अब लॉगिन करें।', 'success');
+        showAuthTab('login');
+        document.getElementById('login-id').value = document.getElementById('fg-mobile').value.trim();
+      } catch (err) {
+        showToast(err.message || 'पासवर्ड अपडेट करने में त्रुटि आई।', 'error');
       }
     }
 
@@ -1496,34 +1327,31 @@
         <button onclick="approveEmp('${emp.id}'); closeEmpDetailModal();" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">अनुमोदित करें</button>
       `;
       const m = document.getElementById('emp-detail-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
-
-    function closeEmpDetailModal() {
-      const m = document.getElementById('emp-detail-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
-    function approveEmp(id) {
+    async function approveEmp(id) {
       const emp = state.employees.find(e => e.id === id);
       if (!emp) return;
-      emp.approvalStatus = 'Approved';
-      persistState();
-      if (window.syncUpdateEmployee) window.syncUpdateEmployee(id, { approvalStatus: 'Approved' });
-      showToast(`${emp.fullName} को अनुमोदित किया गया।`, 'success');
-      renderEmployeeRows();
+      try {
+        await window.fbUpdateEmployee(id, { approvalStatus: 'Approved' });
+        emp.approvalStatus = 'Approved';
+        showToast(`${emp.fullName} को अनुमोदित किया गया।`, 'success');
+        renderEmployeeRows();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
     }
 
-    function toggleDistrictAdmin(id) {
+    async function toggleDistrictAdmin(id) {
       const emp = state.employees.find(e => e.id === id);
       if (!emp) return;
-      emp.isDistrictAdmin = !emp.isDistrictAdmin;
-      persistState();
-      if (window.syncUpdateEmployee) window.syncUpdateEmployee(id, { isDistrictAdmin: emp.isDistrictAdmin });
-      showToast(emp.isDistrictAdmin ? `${emp.fullName} को ${emp.district} का जिला एडमिन बनाया गया।` : `${emp.fullName} को जिला एडमिन पद से हटाया गया।`, 'info');
-      renderEmployeeRows();
+      const nextVal = !emp.isDistrictAdmin;
+      try {
+        await window.fbUpdateEmployee(id, { isDistrictAdmin: nextVal });
+        emp.isDistrictAdmin = nextVal;
+        showToast(nextVal ? `${emp.fullName} को ${emp.district} का जिला एडमिन बनाया गया।` : `${emp.fullName} को जिला एडमिन पद से हटाया गया।`, 'info');
+        renderEmployeeRows();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
     }
 
     function deleteEmp(id) {
@@ -1534,12 +1362,15 @@
         message: `क्या आप वाकई "${emp.fullName}" का रिकॉर्ड हटाना चाहते हैं?`,
         confirmText: 'हटाएं',
         confirmClass: 'bg-rose-600 hover:bg-rose-700',
-        onConfirm: () => {
-          state.employees = state.employees.filter(e => e.id !== id);
-          persistState();
-          if (window.syncDeleteEmployee) window.syncDeleteEmployee(id);
-          showToast('रिकॉर्ड हटाया गया।', 'info');
-          renderEmployeeRows();
+        onConfirm: async () => {
+          try {
+            await window.fbDeleteEmployee(id);
+            state.employees = state.employees.filter(e => e.id !== id);
+            showToast('रिकॉर्ड हटाया गया।', 'info');
+            renderEmployeeRows();
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
         }
       });
     }
@@ -1606,16 +1437,16 @@
             <h3 class="font-extrabold text-base text-navy-900">नया दस्तावेज़ अपलोड करें</h3>
             <form onsubmit="handleAdditionalDocUpload(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
               <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">दस्तावेज़ का प्रकार *</label>
-                <select id="doc-type-sel" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs bg-white">
-                  <option value="AADHAAR">आधार कार्ड</option>
-                  <option value="MARKSHEET">शैक्षणिक अंकसूची / डिग्री</option>
-                  <option value="APPOINTMENT_ORDER">नियुक्ति आदेश</option>
-                  <option value="CPCT_CERTIFICATE">CPCT प्रमाणपत्र</option>
-                  <option value="TECHNICAL_CERTIFICATE">तकनीकी योग्यता प्रमाणपत्र</option>
-                  <option value="EXPERIENCE_CERTIFICATE">अनुभव प्रमाणपत्र</option>
-                </select>
+                <label class="block text-xs font-bold text-slate-700 mb-1">फ़ाइल (50 KB से 300 KB) *</label>
+                <input id="doc-extra-file" type="file" accept=".pdf,.jpg,.jpeg,.png" required onchange="validateOrderFile(this, 'doc-extra-info')"
+                  class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
               </div>
+              <button id="doc-upload-btn" type="submit" class="px-4 py-2.5 rounded-xl bg-navy-700 hover:bg-navy-900 text-white text-xs font-bold">
+                <i class="fa-solid fa-upload mr-1"></i> अपलोड करें
+              </button>
+            </form>
+            <p id="doc-extra-info" class="text-[11px] text-slate-500">फ़ाइल का आकार अनिवार्य रूप से <b>50 KB से 300 KB</b> के बीच होना चाहिए।</p>
+          </div>
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">फ़ाइल (150 KB से 300 KB) *</label>
                 <input id="doc-extra-file" type="file" accept=".pdf,.jpg,.jpeg,.png" required onchange="validateOrderFile(this, 'doc-extra-info')"
@@ -1719,8 +1550,8 @@
       const file = input.files && input.files[0];
       if (!file) return;
       const sizeKB = Math.round(file.size / 1024);
-      if (sizeKB < 150 || sizeKB > 300) {
-        showToast(`फ़ाइल आकार ${sizeKB} KB है। केवल 150 KB से 300 KB मान्य है।`, 'error');
+      if (file.size < 50 * 1024 || file.size > 300 * 1024) {
+        showToast(`फ़ाइल आकार ${sizeKB} KB है। केवल 50 KB से 300 KB मान्य है।`, 'error');
         return;
       }
 
@@ -1728,14 +1559,14 @@
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> अपलोड...';
 
-      const docType = document.getElementById('doc-type-sel').value;
-      const mobile = state.currentUser.mobile;
-      const district = state.currentUser.district;
-      let fileId = 'DOC' + Date.now();
-      let url = '';
+      try {
+        const docType = document.getElementById('doc-type-sel').value;
+        const mobile = state.currentUser.mobile;
+        const district = state.currentUser.district;
+        let fileId = 'DOC' + Date.now();
+        let url = '';
 
-      if (GOOGLE_DRIVE_UPLOAD_URL && GOOGLE_DRIVE_UPLOAD_URL.trim() !== '') {
-        try {
+        if (GOOGLE_DRIVE_UPLOAD_URL && GOOGLE_DRIVE_UPLOAD_URL.trim() !== '') {
           const base64 = await fileToBase64(file);
           const resp = await fetch(GOOGLE_DRIVE_UPLOAD_URL.trim(), {
             method: 'POST',
@@ -1754,28 +1585,33 @@
           if (res && res.status === 'success') {
             fileId = res.fileId || fileId;
             url = res.url || '';
+          } else {
+            throw new Error(res && res.message ? res.message : 'दस्तावेज़ अपलोड विफल रहा।');
           }
-        } catch (err) {}
+        }
+
+        const docObj = {
+          id: fileId,
+          fileId,
+          ownerMobile: mobile,
+          ownerName: state.currentUser.name,
+          district,
+          docType,
+          fileName: `${mobile}_${docType}_${file.name}`,
+          sizeKB,
+          url,
+          uploadedAt: new Date().toISOString()
+        };
+        await window.fbSaveDocument(docObj);
+        state.documents.unshift(docObj);
+
+        showToast('दस्तावेज़ सफलतापूर्वक अपलोड हो गया।', 'success');
+        renderDocumentsView(document.getElementById('main-content'));
+      } catch (err) {
+        showToast(err.message || 'दस्तावेज़ अपलोड में त्रुटि आई।', 'error');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-upload mr-1"></i> अपलोड करें';
       }
-
-      const docObj = {
-        id: fileId,
-        fileId,
-        ownerMobile: mobile,
-        ownerName: state.currentUser.name,
-        district,
-        docType,
-        fileName: `${mobile}_${docType}_${file.name}`,
-        sizeKB,
-        url,
-        uploadedAt: new Date().toISOString()
-      };
-      state.documents.unshift(docObj);
-      persistState();
-      if (window.syncSaveDocument) window.syncSaveDocument(docObj);
-
-      showToast('दस्तावेज़ सफलतापूर्वक अपलोड हो गया।', 'success');
-      renderDocumentsView(document.getElementById('main-content'));
     }
 
     function deleteDocumentItem(fileId, district) {
@@ -1785,8 +1621,8 @@
         confirmText: 'हटाएं',
         confirmClass: 'bg-rose-600 hover:bg-rose-700',
         onConfirm: async () => {
-          if (GOOGLE_DRIVE_UPLOAD_URL && GOOGLE_DRIVE_UPLOAD_URL.trim() !== '') {
-            try {
+          try {
+            if (GOOGLE_DRIVE_UPLOAD_URL && GOOGLE_DRIVE_UPLOAD_URL.trim() !== '') {
               await fetch(GOOGLE_DRIVE_UPLOAD_URL.trim(), {
                 method: 'POST',
                 body: JSON.stringify({
@@ -1796,41 +1632,89 @@
                   fileId
                 })
               });
-            } catch (err) {}
+            }
+            await window.fbDeleteDocument(fileId);
+            state.documents = state.documents.filter(d => d.id !== fileId && d.fileId !== fileId);
+            showToast('दस्तावेज़ सफलतापूर्वक हटा दिया गया।', 'info');
+            renderDocumentsView(document.getElementById('main-content'));
+          } catch (err) {
+            showToast(err.message, 'error');
           }
-          state.documents = state.documents.filter(d => d.id !== fileId && d.fileId !== fileId);
-          persistState();
-          if (window.syncDeleteDocument) window.syncDeleteDocument(fileId);
-          showToast('दस्तावेज़ सफलतापूर्वक हटा दिया गया।', 'info');
-          renderDocumentsView(document.getElementById('main-content'));
         }
       });
     }
+    async function changeAdminPwd(e) {
+      e.preventDefault();
+      const newPwd = document.getElementById('new-admin-pwd').value;
+      try {
+        await window.fbSaveAdminPassword(newPwd);
+        state.adminPassword = newPwd;
+        document.getElementById('new-admin-pwd').value = '';
+        showToast('सुपर एडमिन पासवर्ड सफलतापूर्वक बदल दिया गया।', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
 
-    // ==================== NOTICES & LINKS VIEW ====================
-    function renderNoticesView(el) {
-      el.innerHTML = `
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
-            <h3 class="font-extrabold text-base text-navy-900">मुख्य सूचनाएँ एवं अपडेट्स</h3>
-            ${state.notices.map(n => `
-              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-                <div class="flex justify-between font-bold text-navy-900 mb-1"><span>${n.title}</span><span class="text-amber-700">${n.date}</span></div>
-                <p class="text-slate-600">${n.text}</p>
-              </div>
-            `).join('')}
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
-            <h3 class="font-extrabold text-base text-navy-900">महत्वपूर्ण लिंक</h3>
-            ${state.links.map(l => `
-              <a href="${l.url}" target="_blank" rel="noopener" class="flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:bg-navy-50 text-xs font-bold text-navy-800">
-                <span><i class="fa-solid fa-link text-amber-600 mr-2"></i>${l.title}</span>
-                <i class="fa-solid fa-arrow-up-right-from-square text-slate-400"></i>
-              </a>
-            `).join('')}
-          </div>
-        </div>
-      `;
+    async function addNotice(e) {
+      e.preventDefault();
+      const notice = {
+        id: 'N' + Date.now(),
+        date: new Date().toLocaleDateString('en-GB'),
+        title: document.getElementById('nt-title').value.trim(),
+        text: document.getElementById('nt-text').value.trim(),
+        createdAt: new Date().toISOString()
+      };
+      try {
+        await window.fbSaveNotice(notice);
+        state.notices.unshift(notice);
+        renderPublicSections();
+        renderAdminSettingsView(document.getElementById('main-content'));
+        showToast('नई सूचना जोड़ी गई।', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function removeNotice(id) {
+      try {
+        await window.fbDeleteNotice(id);
+        state.notices = state.notices.filter(n => n.id !== id);
+        renderPublicSections();
+        renderAdminSettingsView(document.getElementById('main-content'));
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function addCustomLink(e) {
+      e.preventDefault();
+      const newLinks = [...state.links, {
+        id: 'L' + Date.now(),
+        title: document.getElementById('lk-title').value.trim(),
+        url: document.getElementById('lk-url').value.trim()
+      }];
+      try {
+        await window.fbSaveLinks(newLinks);
+        state.links = newLinks;
+        renderPublicSections();
+        renderAdminSettingsView(document.getElementById('main-content'));
+        showToast('नया लिंक जोड़ा गया।', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function removeCustomLink(id) {
+      const newLinks = state.links.filter(l => l.id !== id);
+      try {
+        await window.fbSaveLinks(newLinks);
+        state.links = newLinks;
+        renderPublicSections();
+        renderAdminSettingsView(document.getElementById('main-content'));
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
     }
 
     // ==================== SUPER ADMIN SETTINGS ====================
