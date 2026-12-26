@@ -4,442 +4,422 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>एमपी निर्वाचन बंधन | MP Nirvachan Bandhan</title>
-
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            navy: {
-              950: '#0a1122',
-              900: '#0f172a',
-              800: '#1e293b',
-              700: '#1e3a8a',
-              600: '#2563eb'
-            },
-            saffron: {
-              500: '#f59e0b',
-              600: '#d97706',
-              700: '#b45309'
-            }
-          },
-          fontFamily: {
-            sans: ['"Noto Sans Devanagari"', 'Inter', 'system-ui', 'sans-serif']
-          }
-        }
-      }
-    };
-  </script>
-
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- Font Awesome -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-
-  <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-
-  <!-- SheetJS (Excel Export) -->
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body {
-      font-family: 'Noto Sans Devanagari', 'Inter', system-ui, sans-serif;
-      background-color: #f1f5f9;
-      color: #0f172a;
-      overflow-x: hidden;
-    }
-    .upper-input {
-      text-transform: uppercase;
-    }
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #e2e8f0;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #94a3b8;
-      border-radius: 9999px;
-    }
-    .nav-active {
-      background: linear-gradient(90deg, rgba(217, 119, 6, 0.25) 0%, rgba(217, 119, 6, 0.05) 100%);
-      border-left: 4px solid #d97706;
-      color: #ffffff !important;
-    }
+    body { font-family: 'Noto Sans Devanagari', sans-serif; }
+    .upper-input { text-transform: uppercase; }
     @media print {
-      .no-print { display: none !important; }
-      body { background: #ffffff !important; }
-      .print-full { margin: 0 !important; padding: 0 !important; width: 100% !important; }
+      body * { visibility: hidden; }
+      #idCardPrintArea, #idCardPrintArea * { visibility: visible; }
+      #idCardPrintArea { position: fixed; left: 50%; top: 20px; transform: translateX(-50%); }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-slate-100 text-slate-900">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-  <!-- Toast Container -->
-  <div id="toast-container" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
-
-  <!-- Confirmation Modal (No alert/confirm) -->
-  <div id="app-modal" class="fixed inset-0 z-[9990] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
-      <div class="bg-navy-900 text-white px-5 py-4 flex items-center justify-between">
-        <h3 id="modal-title" class="font-bold text-base">पुष्टि करें</h3>
-        <button onclick="closeAppModal()" class="text-slate-300 hover:text-white p-1">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
-      </div>
-      <div class="p-5 space-y-4">
-        <p id="modal-message" class="text-sm text-slate-700 leading-relaxed"></p>
-        <div class="flex justify-end gap-2 pt-2">
-          <button onclick="closeAppModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50">
-            रद्द करें
-          </button>
-          <button id="modal-confirm-btn" class="px-4 py-2 rounded-xl bg-navy-700 hover:bg-navy-900 text-white text-sm font-semibold">
-            पुष्टि करें
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Employee Detail Modal -->
-  <div id="emp-detail-modal" class="fixed inset-0 z-[9980] hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-3 sm:p-6">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-slate-200">
-      <div class="bg-navy-900 text-white px-5 py-4 flex items-center justify-between shrink-0">
+  <!-- Navbar -->
+  <header class="bg-indigo-900 text-white shadow-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="showSection('home')">
+        <div class="w-10 h-10 rounded-full bg-amber-400 text-indigo-950 font-extrabold flex items-center justify-center text-lg shadow">MP</div>
         <div>
-          <h3 class="font-bold text-lg flex items-center gap-2">
-            <i class="fa-solid fa-id-card text-amber-400"></i>
-            <span id="detail-modal-name">कर्मचारी विवरण</span>
-          </h3>
-          <p id="detail-modal-sub" class="text-xs text-slate-300 mt-0.5"></p>
+          <h1 class="font-bold text-lg leading-tight">एमपी निर्वाचन बंधन</h1>
+          <p class="text-xs text-indigo-200">निर्वाचन कार्यालय कर्मचारी संगठन पोर्टल</p>
         </div>
-        <button onclick="closeEmpDetailModal()" class="text-slate-300 hover:text-white p-2 rounded-lg hover:bg-white/10">
-          <i class="fa-solid fa-xmark text-xl"></i>
-        </button>
       </div>
-      <div id="detail-modal-body" class="p-5 overflow-y-auto space-y-4 flex-1"></div>
-      <div id="detail-modal-footer" class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-end gap-2 shrink-0"></div>
+      <nav class="hidden md:flex items-center gap-5 text-sm font-medium">
+        <button onclick="showSection('home')" class="hover:text-amber-300 transition">होम</button>
+        <button onclick="showSection('voice')" class="hover:text-amber-300 transition">संगठन की आवाज़</button>
+        <button onclick="showSection('gallery')" class="hover:text-amber-300 transition">फ़ोटो गैलरी</button>
+        <button onclick="showSection('about')" class="hover:text-amber-300 transition">हमारे बारे में</button>
+        <button id="navLoginBtn" onclick="showSection('auth')" class="bg-amber-400 hover:bg-amber-300 text-indigo-950 font-bold px-4 py-1.5 rounded-lg transition">लॉगिन / रजिस्ट्रेशन</button>
+        <button id="navDashBtn" onclick="showSection('dashboard')" class="hidden bg-emerald-500 hover:bg-emerald-400 text-white font-bold px-4 py-1.5 rounded-lg transition">मेरा डैशबोर्ड</button>
+      </nav>
+      <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded bg-indigo-800">☰</button>
     </div>
-  </div>
-
-  <!-- ==================== PUBLIC HOME + AUTH SCREEN ==================== -->
-  <div id="auth-screen" class="min-h-screen flex flex-col bg-slate-100">
-    <!-- Tricolor Bar -->
-    <div class="h-1.5 flex w-full shrink-0">
-      <div class="flex-1 bg-orange-500"></div>
-      <div class="flex-1 bg-white"></div>
-      <div class="flex-1 bg-emerald-600"></div>
+    <div id="mobileMenu" class="hidden md:hidden bg-indigo-950 px-4 pb-3 space-y-2 text-sm">
+      <button onclick="showSection('home');toggleMobileMenu()" class="block w-full text-left py-1.5">होम</button>
+      <button onclick="showSection('voice');toggleMobileMenu()" class="block w-full text-left py-1.5">संगठन की आवाज़</button>
+      <button onclick="showSection('gallery');toggleMobileMenu()" class="block w-full text-left py-1.5">फ़ोटो गैलरी</button>
+      <button onclick="showSection('about');toggleMobileMenu()" class="block w-full text-left py-1.5">हमारे बारे में</button>
+      <button id="mNavLoginBtn" onclick="showSection('auth');toggleMobileMenu()" class="block w-full text-left py-1.5 text-amber-300 font-bold">लॉगिन / रजिस्ट्रेशन</button>
+      <button id="mNavDashBtn" onclick="showSection('dashboard');toggleMobileMenu()" class="hidden block w-full text-left py-1.5 text-emerald-300 font-bold">मेरा डैशबोर्ड</button>
     </div>
+  </header>
 
-    <!-- Header -->
-    <header class="bg-navy-900 text-white shadow-md">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-400 shrink-0">
-            <i class="fa-solid fa-landmark-dome text-2xl"></i>
+  <!-- Toast / Alert -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-5 py-3 rounded-xl shadow-xl text-white text-sm font-medium max-w-sm"></div>
+
+  <!-- Main Content -->
+  <main class="flex-1">
+
+    <!-- 1. HOME SECTION -->
+    <section id="sec-home">
+      <!-- Cover Banner -->
+      <div class="relative bg-gradient-to-br from-indigo-900 via-indigo-800 to-blue-900 text-white">
+        <div class="absolute inset-0 opacity-20 bg-[url('https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?auto=format&fit=crop&w=1400&q=80')] bg-cover bg-center"></div>
+        <div class="relative max-w-7xl mx-auto px-4 py-16 md:py-24 text-center">
+          <span class="inline-block bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-semibold px-3 py-1 rounded-full mb-4">मध्य प्रदेश निर्वाचन कर्मचारी मंच</span>
+          <h2 class="text-3xl md:text-5xl font-extrabold mb-4 leading-tight">एमपी निर्वाचन बंधन में आपका स्वागत है</h2>
+          <p class="max-w-2xl mx-auto text-indigo-100 text-sm md:text-base mb-8">
+            सहायक प्रोग्रामर, डेटा एंट्री ऑपरेटर एवं भृत्य साथियों के लिए एक समर्पित डिजिटल मंच — प्रोफ़ाइल, डिजिटल आईडी कार्ड, दस्तावेज़ प्रबंधन, संगठन की आवाज़ और सहयोग विवरण एक ही स्थान पर।
+          </p>
+          <div class="flex flex-wrap justify-center gap-3">
+            <button onclick="showSection('auth')" class="bg-amber-400 hover:bg-amber-300 text-indigo-950 font-bold px-6 py-3 rounded-xl shadow-lg transition">लॉगिन / नया रजिस्ट्रेशन</button>
+            <button onclick="showSection('voice')" class="bg-white/15 hover:bg-white/25 border border-white/30 text-white font-semibold px-6 py-3 rounded-xl transition">संगठन की आवाज़ देखें</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Highlights / Quick Info -->
+      <div class="max-w-7xl mx-auto px-4 py-12">
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+            <div class="text-2xl mb-2">🪪</div>
+            <h3 class="font-bold text-lg text-indigo-900 mb-1">डिजिटल आईडी कार्ड</h3>
+            <p class="text-sm text-slate-600">लॉगिन करने के बाद प्रत्येक सदस्य अपना प्रोफ़ाइल फ़ोटो सहित आधिकारिक डिजिटल आईडी कार्ड देख और प्रिंट कर सकता है।</p>
+          </div>
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+            <div class="text-2xl mb-2">📁</div>
+            <h3 class="font-bold text-lg text-indigo-900 mb-1">दस्तावेज़ व रिकॉर्ड</h3>
+            <p class="text-sm text-slate-600">नियुक्ति आदेश, CPCT, शैक्षणिक योग्यता एवं अन्य आवश्यक फ़ाइलें (1 MB तक) नाम सहित सुरक्षित रखें।</p>
+          </div>
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+            <div class="text-2xl mb-2">🤝</div>
+            <h3 class="font-bold text-lg text-indigo-900 mb-1">सहयोग व डोनेशन इतिहास</h3>
+            <p class="text-sm text-slate-600">संगठन के लिए किए गए हर सहयोग (डोनेशन) की तिथि और राशि का पारदर्शी विवरण सीधे अपने डैशबोर्ड पर देखें।</p>
+          </div>
+        </div>
+
+        <!-- Latest Notices Preview -->
+        <div class="mt-12">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-xl font-bold text-indigo-950">ताज़ा सूचनाएँ एवं संगठन की आवाज़</h3>
+            <button onclick="showSection('voice')" class="text-sm text-indigo-700 font-semibold hover:underline">सभी देखें →</button>
+          </div>
+          <div id="homeNoticesGrid" class="grid md:grid-cols-3 gap-4">
+            <div class="bg-white p-5 rounded-xl border border-slate-200 text-sm text-slate-500">सूचनाएँ लोड हो रही हैं...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. VOICE / NOTICES SECTION -->
+    <section id="sec-voice" class="hidden max-w-7xl mx-auto px-4 py-10">
+      <h2 class="text-2xl font-extrabold text-indigo-950 mb-2">संगठन की आवाज़ एवं सूचनाएँ</h2>
+      <p class="text-sm text-slate-600 mb-6">समय-समय पर संगठन द्वारा जारी किए गए महत्वपूर्ण संदेश, आदेश एवं अपडेट्स।</p>
+      <div id="allNoticesList" class="space-y-4">
+        <div class="bg-white p-6 rounded-xl border text-slate-500 text-sm">लोड हो रहा है...</div>
+      </div>
+    </section>
+
+    <!-- 3. GALLERY SECTION -->
+    <section id="sec-gallery" class="hidden max-w-7xl mx-auto px-4 py-10">
+      <h2 class="text-2xl font-extrabold text-indigo-950 mb-2">फ़ोटो गैलरी</h2>
+      <p class="text-sm text-slate-600 mb-6">कार्यक्रमों, बैठकों और गतिविधियों की प्रमुख झलकियाँ।</p>
+      <div id="galleryGrid" class="grid sm:grid-cols-2 md:grid-cols-3 gap-5">
+        <div class="bg-white p-6 rounded-xl border text-slate-500 text-sm">गैलरी लोड हो रही है...</div>
+      </div>
+    </section>
+
+    <!-- 4. ABOUT SECTION -->
+    <section id="sec-about" class="hidden max-w-5xl mx-auto px-4 py-10">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-10 space-y-4">
+        <h2 class="text-2xl font-extrabold text-indigo-950">हमारे बारे में (About Us)</h2>
+        <p class="text-slate-700 leading-relaxed text-sm md:text-base">
+          <strong>एमपी निर्वाचन बंधन</strong> मध्य प्रदेश के जिला, ERO एवं AERO निर्वाचन कार्यालयों में कार्यरत सहायक प्रोग्रामर, डेटा एंट्री ऑपरेटर एवं भृत्य साथियों को एक सूत्र में जोड़ने और उनके सेवा-रिकॉर्ड, दस्तावेज़ एवं संगठन गतिविधियों को सुव्यवस्थित रखने हेतु तैयार किया गया पोर्टल है।
+        </p>
+        <div class="grid md:grid-cols-2 gap-4 pt-4">
+          <div class="bg-slate-50 p-4 rounded-xl border">
+            <h3 class="font-bold text-indigo-900 mb-1">हमारा उद्देश्य</h3>
+            <p class="text-sm text-slate-600">हर कर्मचारी की सही जानकारी, अनुभव, पात्रता व दस्तावेज़ को सुरक्षित रखते हुए पारदर्शी संवाद और संगठनिक एकता को बढ़ावा देना।</p>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border">
+            <h3 class="font-bold text-indigo-900 mb-1">शामिल संवर्ग (3 पद)</h3>
+            <p class="text-sm text-slate-600">1. सहायक प्रोग्रामर (Asst. Programmer)<br>2. डेटा एंट्री ऑपरेटर (DEO)<br>3. भृत्य (Peon)</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. AUTH SECTION (UNIFIED LOGIN / REGISTER / FORGOT) -->
+    <section id="sec-auth" class="hidden max-w-3xl mx-auto px-4 py-10">
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+        <!-- Auth Tabs -->
+        <div class="grid grid-cols-3 bg-slate-100 border-b text-sm font-bold">
+          <button id="tabLogin" onclick="switchAuthTab('login')" class="py-3.5 bg-indigo-900 text-white">लॉगिन</button>
+          <button id="tabRegister" onclick="switchAuthTab('register')" class="py-3.5 text-slate-700 hover:bg-slate-200">नया रजिस्ट्रेशन</button>
+          <button id="tabForgot" onclick="switchAuthTab('forgot')" class="py-3.5 text-slate-700 hover:bg-slate-200">पासवर्ड फॉरगेट</button>
+        </div>
+
+        <!-- LOGIN FORM (User + District Admin + Super Admin) -->
+        <form id="formLogin" class="p-6 md:p-8 space-y-4" onsubmit="handleLogin(event)">
+          <div class="text-center mb-2">
+            <h2 class="text-xl font-bold text-indigo-950">पोर्टल लॉगिन</h2>
+            <p class="text-xs text-slate-500 mt-1">यूज़र, जिला एडमिन एवं सुपर एडमिन सभी यहीं से लॉगिन करें।</p>
           </div>
           <div>
-            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">एमपी निर्वाचन बंधन</h1>
-            <p class="text-xs text-amber-300 font-medium">जिला / विधानसभा निर्वाचन कार्यालय कर्मचारी प्रबंधन प्रणाली</p>
+            <label class="block text-sm font-semibold mb-1">लॉगिन आईडी (मोबाइल नंबर / एडमिन ID)</label>
+            <input id="loginId" type="text" required placeholder="उदाहरण: 9876543210 या admin" class="w-full border rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
+          <div>
+            <label class="block text-sm font-semibold mb-1">पासवर्ड</label>
+            <input id="loginPass" type="password" required placeholder="अपना पासवर्ड दर्ज करें" class="w-full border rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <button type="submit" id="btnLogin" class="w-full bg-indigo-900 hover:bg-indigo-800 text-white font-bold py-3 rounded-xl transition">लॉगिन करें</button>
+        </form>
+
+        <!-- REGISTRATION FORM -->
+        <form id="formRegister" class="hidden p-6 md:p-8 space-y-4" onsubmit="handleRegister(event)">
+          <div class="text-center mb-2">
+            <h2 class="text-xl font-bold text-indigo-950">नया कर्मचारी रजिस्ट्रेशन</h2>
+            <p class="text-xs text-slate-500 mt-1">सभी टेक्स्ट जानकारी स्वतः बड़े अक्षरों (UPPERCASE) में दर्ज होगी।</p>
+          </div>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold mb-1">पूरा नाम *</label>
+              <input id="regName" type="text" required oninput="this.value=this.value.toUpperCase()" class="upper-input w-full border rounded-xl px-3 py-2 text-sm" placeholder="FULL NAME" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">मोबाइल नंबर (Login ID, 10 अंक) *</label>
+              <input id="regMobile" type="text" maxlength="10" required oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)" class="w-full border rounded-xl px-3 py-2 text-sm" placeholder="10 DIGIT MOBILE" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">आधार नंबर (12 अंक) *</label>
+              <input id="regAadhaar" type="text" maxlength="12" required oninput="this.value=this.value.replace(/\D/g,'').slice(0,12)" class="w-full border rounded-xl px-3 py-2 text-sm" placeholder="12 DIGIT NUMBER" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">जन्मतिथि (बिना स्लैश, DDMMYYYY) *</label>
+              <input id="regDob" type="text" maxlength="8" required oninput="this.value=this.value.replace(/\D/g,'').slice(0,8)" class="w-full border rounded-xl px-3 py-2 text-sm" placeholder="जैसे: 15081995" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">जिला *</label>
+              <select id="regDistrict" required onchange="populateAssemblies()" class="w-full border rounded-xl px-3 py-2 text-sm bg-white"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">विधानसभा *</label>
+              <select id="regAssembly" required class="w-full border rounded-xl px-3 py-2 text-sm bg-white">
+                <option value="">पहले जिला चुनें</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">कार्यालय का प्रकार *</label>
+              <select id="regOffice" required class="w-full border rounded-xl px-3 py-2 text-sm bg-white">
+                <option value="DISTRICT_ELECTION">जिला निर्वाचन कार्यालय</option>
+                <option value="ERO">ERO कार्यालय</option>
+                <option value="AERO">AERO कार्यालय</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">पद नाम *</label>
+              <select id="regPost" required onchange="toggleCpctFields()" class="w-full border rounded-xl px-3 py-2 text-sm bg-white">
+                <option value="ASSISTANT PROGRAMMER">सहायक प्रोग्रामर</option>
+                <option value="DATA ENTRY OPERATOR">डेटा एंट्री ऑपरेटर (DEO)</option>
+                <option value="PEON">भृत्य (Peon)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">नियुक्ति तिथि *</label>
+              <input id="regJoinDate" type="date" required class="w-full border rounded-xl px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">शैक्षणिक योग्यता *</label>
+              <select id="regEdu" required class="w-full border rounded-xl px-3 py-2 text-sm bg-white">
+                <option value="GRADUATE">स्नातक (Graduate)</option>
+                <option value="POST GRADUATE">स्नातकोत्तर (Post Graduate)</option>
+                <option value="12TH">12वीं</option>
+                <option value="10TH">10वीं</option>
+                <option value="8TH">8वीं</option>
+              </select>
+            </div>
+            <div id="cpctBox">
+              <label class="block text-xs font-bold mb-1">CPCT स्थिति</label>
+              <select id="regCpct" class="w-full border rounded-xl px-3 py-2 text-sm bg-white">
+                <option value="YES">हाँ (उत्तीर्ण)</option>
+                <option value="NO">नहीं</option>
+              </select>
+            </div>
+            <div id="cpctScoreBox">
+              <label class="block text-xs font-bold mb-1">CPCT स्कोर / दिनांक (वैकल्पिक)</label>
+              <input id="regCpctScore" type="text" oninput="this.value=this.value.toUpperCase()" class="upper-input w-full border rounded-xl px-3 py-2 text-sm" placeholder="उदाहरण: 65 / 2022" />
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold mb-1">उच्च/तकनीकी योग्यता (वैकल्पिक)</label>
+              <input id="regTech" type="text" oninput="this.value=this.value.toUpperCase()" class="upper-input w-full border rounded-xl px-3 py-2 text-sm" placeholder="जैसे: PGDCA, BCA, MCA, DCA" />
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold mb-1">पासवर्ड बनाएँ *</label>
+              <input id="regPass" type="password" required minlength="4" class="w-full border rounded-xl px-3 py-2 text-sm" placeholder="कम से कम 4 अक्षर/अंक" />
+            </div>
+          </div>
+          <button type="submit" id="btnRegister" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl transition">रजिस्ट्रेशन पूर्ण करें</button>
+        </form>
+
+        <!-- FORGOT PASSWORD FORM -->
+        <form id="formForgot" class="hidden p-6 md:p-8 space-y-4" onsubmit="handleForgot(event)">
+          <div class="text-center mb-2">
+            <h2 class="text-xl font-bold text-indigo-950">पासवर्ड रीसेट करें</h2>
+            <p class="text-xs text-slate-500 mt-1">रजिस्टर्ड मोबाइल, बिना स्लैश जन्मतिथि, पद एवं आधार के अंतिम 4 अंक दर्ज करें।</p>
+          </div>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold mb-1">रजिस्टर्ड मोबाइल नंबर *</label>
+              <input id="fpMobile" type="text" maxlength="10" required oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)" class="w-full border rounded-xl px-3 py-2 text-sm" placeholder="10 अंक" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">जन्मतिथि (बिना स्लैश DDMMYYYY) *</label>
+              <input id="fpDob" type="text" maxlength="8" required oninput="this.value=this.value.replace(/\D/g,'').slice(0,8)" class="w-full border rounded-xl px-3 py-2 text-sm" placeholder="जैसे: 15081995" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">पद चुनें *</label>
+              <select id="fpPost" required class="w-full border rounded-xl px-3 py-2 text-sm bg-white">
+                <option value="ASSISTANT PROGRAMMER">सहायक प्रोग्रामर</option>
+                <option value="DATA ENTRY OPERATOR">डेटा एंट्री ऑपरेटर (DEO)</option>
+                <option value="PEON">भृत्य (Peon)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">आधार के अंतिम 4 अंक *</label>
+              <input id="fpAadhaarLast4" type="text" maxlength="4" required oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)" class="w-full border rounded-xl px-3 py-2 text-sm" placeholder="अंतिम 4 अंक" />
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold mb-1">नया पासवर्ड *</label>
+              <input id="fpNewPass" type="password" required minlength="4" class="w-full border rounded-xl px-3 py-2 text-sm" placeholder="नया पासवर्ड लिखें" />
+            </div>
+          </div>
+          <button type="submit" id="btnForgot" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 rounded-xl transition">नया पासवर्ड सेट करें</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 6. USER DASHBOARD -->
+    <section id="sec-dashboard" class="hidden max-w-7xl mx-auto px-4 py-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6 bg-white p-5 rounded-2xl border shadow-sm">
+        <div>
+          <h2 class="text-xl font-extrabold text-indigo-950" id="dashWelcome">स्वागत है</h2>
+          <p class="text-xs text-slate-500" id="dashSub"></p>
         </div>
-        <div class="flex items-center gap-2 text-xs font-semibold">
-          <button onclick="showAuthTab('login')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
-            <i class="fa-solid fa-right-to-bracket mr-1"></i> लॉगिन
-          </button>
-          <button onclick="showAuthTab('register')" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-navy-950 font-bold transition shadow">
-            <i class="fa-solid fa-user-plus mr-1"></i> नया रजिस्ट्रेशन
-          </button>
+        <button onclick="logoutUser()" class="bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold px-4 py-2 rounded-xl">लॉगआउट</button>
+      </div>
+
+      <!-- Dashboard Tabs -->
+      <div class="flex flex-wrap gap-2 mb-6">
+        <button onclick="switchDashTab('idcard')" id="dt-idcard" class="px-4 py-2 rounded-xl text-sm font-bold bg-indigo-900 text-white">प्रोफ़ाइल व आईडी कार्ड</button>
+        <button onclick="switchDashTab('docs')" id="dt-docs" class="px-4 py-2 rounded-xl text-sm font-bold bg-white border text-slate-700">दस्तावेज़ अपलोड (1 MB)</button>
+        <button onclick="switchDashTab('donation')" id="dt-donation" class="px-4 py-2 rounded-xl text-sm font-bold bg-white border text-slate-700">डोनेशन व इतिहास</button>
+      </div>
+
+      <!-- Tab 1: Profile & ID Card -->
+      <div id="dtab-idcard" class="grid md:grid-cols-2 gap-6">
+        <div class="bg-white p-6 rounded-2xl border shadow-sm space-y-4">
+          <h3 class="font-bold text-indigo-950 text-lg">प्रोफ़ाइल फ़ोटो अपलोड करें</h3>
+          <div class="flex items-center gap-4">
+            <img id="profilePhotoPreview" src="https://via.placeholder.com/100x120?text=PHOTO" class="w-24 h-28 object-cover rounded-xl border bg-slate-100" />
+            <div class="space-y-2">
+              <input type="file" id="profilePhotoInput" accept="image/*" class="text-xs block" />
+              <button onclick="uploadProfilePhoto()" class="bg-indigo-900 text-white text-xs font-bold px-4 py-2 rounded-lg">फ़ोटो सेव करें</button>
+            </div>
+          </div>
+          <div class="text-sm text-slate-600 pt-2 border-t space-y-1" id="profileDetailsBox"></div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border shadow-sm flex flex-col items-center">
+          <div id="idCardPrintArea" class="w-full max-w-sm rounded-2xl overflow-hidden shadow-lg border-2 border-indigo-900 bg-white">
+            <div class="bg-indigo-900 text-white text-center py-3 px-4">
+              <div class="font-extrabold text-base">एमपी निर्वाचन बंधन</div>
+              <div class="text-[11px] text-amber-300">सदस्य पहचान पत्र (Digital ID Card)</div>
+            </div>
+            <div class="p-4 flex gap-4 items-center">
+              <img id="idCardPhoto" src="https://via.placeholder.com/90x110?text=PHOTO" class="w-20 h-24 object-cover rounded-lg border-2 border-indigo-200 bg-slate-100" />
+              <div class="text-xs space-y-1.5 flex-1">
+                <div><span class="font-bold text-slate-500">नाम:</span> <span id="idName" class="font-bold text-indigo-950"></span></div>
+                <div><span class="font-bold text-slate-500">पद:</span> <span id="idPost" class="font-semibold"></span></div>
+                <div><span class="font-bold text-slate-500">जिला:</span> <span id="idDistrict"></span></div>
+                <div><span class="font-bold text-slate-500">विधानसभा:</span> <span id="idAssembly"></span></div>
+                <div><span class="font-bold text-slate-500">मोबाइल:</span> <span id="idMobile"></span></div>
+              </div>
+            </div>
+            <div class="bg-amber-400 text-indigo-950 text-[10px] font-bold text-center py-1.5">
+              आधिकारिक संगठन पहचान पत्र | मध्य प्रदेश
+            </div>
+          </div>
+          <button onclick="window.print()" class="mt-4 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-5 py-2 rounded-xl">आईडी कार्ड प्रिंट करें</button>
         </div>
       </div>
-    </header>
 
-    <!-- Main Public Grid -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 lg:py-8">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Tab 2: Documents Upload (Max 1 MB) -->
+      <div id="dtab-docs" class="hidden space-y-6">
+        <div class="bg-white p-6 rounded-2xl border shadow-sm">
+          <h3 class="font-bold text-indigo-950 text-lg mb-3">नया दस्तावेज़ अपलोड करें (अधिकतम 1 MB)</h3>
+          <form onsubmit="handleDocUpload(event)" class="grid md:grid-cols-3 gap-4 items-end">
+            <div>
+              <label class="block text-xs font-bold mb-1">दस्तावेज़ का नाम *</label>
+              <input id="docTitle" type="text" required oninput="this.value=this.value.toUpperCase()" class="upper-input w-full border rounded-xl px-3 py-2 text-sm" placeholder="जैसे: APPOINTMENT ORDER / CPCT" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">फ़ाइल चुनें (PDF/JPG/PNG, max 1 MB) *</label>
+              <input id="docFile" type="file" required accept=".pdf,.jpg,.jpeg,.png" class="w-full text-xs border rounded-xl p-1.5 bg-slate-50" />
+            </div>
+            <button type="submit" id="btnDocUpload" class="bg-indigo-900 hover:bg-indigo-800 text-white font-bold py-2.5 px-4 rounded-xl text-sm">अपलोड करें</button>
+          </form>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border shadow-sm">
+          <h3 class="font-bold text-indigo-950 mb-3">मेरे अपलोड किए गए दस्तावेज़</h3>
+          <div id="myDocsList" class="space-y-2 text-sm text-slate-600">लोड हो रहा है...</div>
+        </div>
+      </div>
 
-        <!-- Auth Card (Right on PC, Top on Mobile) -->
-        <div class="lg:col-span-7 order-1 lg:order-2 bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
-          <div class="grid grid-cols-3 bg-slate-100 p-1.5 border-b border-slate-200 text-xs sm:text-sm font-bold">
-            <button id="auth-tab-login" onclick="showAuthTab('login')" class="py-2.5 rounded-xl bg-white text-navy-900 shadow-sm transition">
-              <i class="fa-solid fa-right-to-bracket mr-1 text-amber-600"></i> लॉगिन
-            </button>
-            <button id="auth-tab-register" onclick="showAuthTab('register')" class="py-2.5 rounded-xl text-slate-600 hover:text-navy-900 transition">
-              <i class="fa-solid fa-user-plus mr-1"></i> नया रजिस्ट्रेशन
-            </button>
-            <button id="auth-tab-forgot" onclick="showAuthTab('forgot')" class="py-2.5 rounded-xl text-slate-600 hover:text-navy-900 transition">
-              <i class="fa-solid fa-key mr-1"></i> पासवर्ड भूल गए?
-            </button>
-          </div>
+      <!-- Tab 3: Donation & History -->
+      <div id="dtab-donation" class="hidden grid md:grid-cols-2 gap-6">
+        <div class="bg-white p-6 rounded-2xl border shadow-sm">
+          <h3 class="font-bold text-indigo-950 text-lg mb-3">संगठन हेतु सहयोग (डोनेशन) दर्ज करें</h3>
+          <form onsubmit="handleDonation(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold mb-1">राशि (रुपये में ₹) *</label>
+              <input id="donAmount" type="number" min="1" required class="w-full border rounded-xl px-3 py-2 text-sm" placeholder="उदाहरण: 500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">भुगतान माध्यम *</label>
+              <select id="donMode" class="w-full border rounded-xl px-3 py-2 text-sm bg-white">
+                <option value="UPI">UPI / PhonePe / GPay</option>
+                <option value="BANK TRANSFER">बैंक ट्रांसफर</option>
+                <option value="CASH">नकद</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">ट्रांज़ैक्शन ID / विवरण *</label>
+              <input id="donRef" type="text" required class="w-full border rounded-xl px-3 py-2 text-sm" placeholder="UTR / रसीद नंबर" />
+            </div>
+            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm">डोनेशन विवरण सेव करें</button>
+          </form>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border shadow-sm">
+          <h3 class="font-bold text-indigo-950 text-lg mb-3">मेरा डोनेशन इतिहास</h3>
+          <div id="myDonationList" class="space-y-2 text-sm text-slate-600">लोड हो रहा है...</div>
+        </div>
+      </div>
+    </section>
 
-          <div class="p-5 sm:p-7">
-            <!-- 1. LOGIN FORM -->
-            <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
-              <div class="mb-4">
-                <h2 class="text-xl font-extrabold text-navy-900">पोर्टल लॉगिन (Login)</h2>
-                <p class="text-xs text-slate-500 mt-0.5">अपना रजिस्टर्ड मोबाइल नंबर एवं पासवर्ड दर्ज करें</p>
-              </div>
+  </main>
 
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">मोबाइल नंबर / यूज़र आईडी *</label>
-                <!-- Appointment Order Upload (50 KB - 300 KB) -->
-                <div class="sm:col-span-2">
-                  <label class="block text-xs font-bold text-slate-700 mb-1">नियुक्ति आदेश अपलोड (PDF/JPG/PNG, 50 KB से 300 KB) *</label>
-                  <input id="reg-order-file" type="file" accept=".pdf,.jpg,.jpeg,.png" required onchange="validateOrderFile(this, 'reg-file-info')"
-                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-navy-50 file:text-navy-800 hover:file:bg-navy-100" />
-                  <p id="reg-file-info" class="text-[11px] text-slate-500 mt-1">फ़ाइल का आकार अनिवार्य रूप से <b>50 KB से 300 KB</b> के बीच होना चाहिए।</p>
-                </div>
-              </div>
+  <!-- Footer -->
+  <footer class="bg-indigo-950 text-indigo-200 text-xs mt-12">
+    <div class="max-w-7xl mx-auto px-4 py-6 flex flex-col md:flex-row justify-between items-center gap-3">
+      <div>© 2026 एमपी निर्वाचन बंधन | मध्य प्रदेश निर्वाचन कर्मचारी संगठन</div>
+      <div class="flex gap-4">
+        <button onclick="showSection('home')" class="hover:text-white">होम</button>
+        <button onclick="showSection('voice')" class="hover:text-white">संगठन की आवाज़</button>
+        <button onclick="showSection('gallery')" class="hover:text-white">गैलरी</button>
+        <button onclick="showSection('about')" class="hover:text-white">हमारे बारे में</button>
+      </div>
+    </div>
+  </footer>
 
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">पासवर्ड (Password) *</label>
-                <div class="relative">
-                  <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
-                    <i class="fa-solid fa-lock"></i>
-                  </span>
-                  <input id="login-password" type="password" required placeholder="अपना पासवर्ड दर्ज करें"
-                    class="w-full pl-10 pr-10 py-3 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none" />
-                  <button type="button" onclick="togglePwdVisibility('login-password', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
-                    <i class="fa-solid fa-eye"></i>
-                  </button>
-                </div>
-              </div>
-
-              <button type="submit" class="w-full py-3.5 rounded-xl bg-navy-700 hover:bg-navy-900 text-white font-bold text-sm shadow-lg shadow-navy-700/20 transition flex items-center justify-center gap-2">
-                <i class="fa-solid fa-right-to-bracket"></i> लॉगिन करें
-              </button>
-
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs font-semibold">
-                <button type="button" onclick="showAuthTab('register')" class="text-navy-700 hover:underline">
-                  नया रजिस्ट्रेशन करें →
-                </button>
-                <button type="button" onclick="showAuthTab('forgot')" class="text-amber-700 hover:underline">
-                  पासवर्ड भूल गए?
-                </button>
-              </div>
-            </form>
-
-            <!-- 2. REGISTRATION FORM -->
-            <form id="form-register" onsubmit="handleRegister(event)" class="hidden space-y-4">
-              <div class="mb-2">
-                <h2 class="text-xl font-extrabold text-navy-900">नया कर्मचारी रजिस्ट्रेशन</h2>
-                <p class="text-xs text-slate-500 mt-0.5">सभी विवरण स्वतः <b>बड़े अक्षरों (UPPERCASE)</b> में दर्ज होंगे। आधार व मोबाइल नंबर से केवल एक ही रजिस्ट्रेशन मान्य है।</p>
-              </div>
-
-              <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs">
-                <span class="font-bold text-slate-600">क्रमांक (Auto Sr. No.):</span>
-                <span id="reg-srno" class="font-extrabold text-navy-900">#1</span>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">जिले का नाम (District) *</label>
-                  <select id="reg-district" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-amber-500 outline-none">
-                    <option value="">-- जिला चुनें --</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">विधानसभा का नाम (Assembly) *</label>
-                  <input id="reg-assembly" type="text" required oninput="this.value = this.value.toUpperCase()" placeholder="उदा. REHLI / BHOPAL MADHYA"
-                    class="upper-input w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-amber-500 outline-none" />
-                </div>
-
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">कार्यालय का प्रकार (Office Type) *</label>
-                  <select id="reg-office" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-amber-500 outline-none">
-                    <option value="जिला निर्वाचन कार्यालय">जिला निर्वाचन कार्यालय</option>
-                    <option value="ERO">ERO</option>
-                    <option value="AERO">AERO</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">पद नाम (Post) *</label>
-                  <select id="reg-post" required onchange="handleRegPostChange()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-semibold focus:ring-2 focus:ring-amber-500 outline-none">
-                    <option value="सहायक प्रोग्रामर">सहायक प्रोग्रामर</option>
-                    <option value="डेटा एंट्री ऑपरेटर">डेटा एंट्री ऑपरेटर</option>
-                    <option value="भृत्य">भृत्य</option>
-                  </select>
-                </div>
-
-                <div class="sm:col-span-2">
-                  <label class="block text-xs font-bold text-slate-700 mb-1">पूरा नाम (Full Name) *</label>
-                  <input id="reg-name" type="text" required oninput="this.value = this.value.toUpperCase()" placeholder="उदा. RAJESH KUMAR SHARMA"
-                    class="upper-input w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-amber-500 outline-none" />
-                </div>
-
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">आधार नंबर (12 अंक) *</label>
-                  <input id="reg-aadhaar" type="text" inputmode="numeric" maxlength="12" required oninput="forceDigits(this, 12)" placeholder="12 अंकों का आधार नंबर"
-                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold tracking-wider focus:ring-2 focus:ring-amber-500 outline-none" />
-                  <p class="text-[10px] text-slate-500 mt-0.5">केवल 12 अंक (डुप्लिकेट मान्य नहीं)</p>
-                </div>
-
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">मोबाइल नंबर (10 अंक - लॉगिन ID) *</label>
-                  <input id="reg-mobile" type="text" inputmode="numeric" maxlength="10" required oninput="forceDigits(this, 10)" placeholder="10 अंकों का मोबाइल नंबर"
-                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold tracking-wider focus:ring-2 focus:ring-amber-500 outline-none" />
-                </div>
-
-                <div class="sm:col-span-2">
-                  <label class="block text-xs font-bold text-slate-700 mb-1">पासवर्ड बनाएं (Password) *</label>
-                  <div class="relative">
-                    <input id="reg-password" type="password" required minlength="4" placeholder="लॉगिन के लिए पासवर्ड (कम से कम 4 अक्षर)"
-                      class="w-full px-3 py-2.5 pr-10 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-amber-500 outline-none" />
-                    <button type="button" onclick="togglePwdVisibility('reg-password', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
-                      <i class="fa-solid fa-eye"></i>
-                    </button>
-                  </div>
-                </div>
-
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">जन्मतिथि (DOB) *</label>
-                  <input id="reg-dob" type="date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
-                </div>
-
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">नियुक्ति तिथि (Joining Date) *</label>
-                  <input id="reg-joining" type="date" required onchange="updateRegAutoFields()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
-                </div>
-
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between text-xs">
-                  <span class="font-bold text-slate-600">कार्य अनुभव (Auto):</span>
-                  <span id="reg-exp-years" class="font-extrabold text-navy-900">0 वर्ष</span>
-                </div>
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between text-xs">
-                  <span class="font-bold text-slate-600">अनुभव पात्रता (5+ वर्ष):</span>
-                  <span id="reg-exp-eligible" class="font-extrabold text-rose-600">नहीं</span>
-                </div>
-
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">शैक्षणिक योग्यता (Education) *</label>
-                  <select id="reg-edu" required onchange="updateRegAutoFields()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-amber-500 outline-none">
-                    <option value="">-- योग्यता चुनें --</option>
-                    <option value="10वीं">10वीं</option>
-                    <option value="12वीं">12वीं</option>
-                    <option value="स्नातक">स्नातक</option>
-                    <option value="स्नातकोत्तर">स्नातकोत्तर</option>
-                    <option value="तकनीकी">तकनीकी</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">CPCT पात्रता *</label>
-                  <select id="reg-cpct" onchange="handleRegCpctChange()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white disabled:bg-slate-100 disabled:text-slate-500">
-                    <option value="हाँ">हाँ</option>
-                    <option value="नहीं" selected>नहीं</option>
-                    <option value="NA">NA</option>
-                  </select>
-                </div>
-
-                <div id="reg-cpct-details" class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3.5 hidden">
-                  <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">CPCT स्कोर (%)</label>
-                    <input id="reg-cpct-score" type="text" oninput="this.value = this.value.toUpperCase()" placeholder="उदा. 68%"
-                      class="upper-input w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-amber-500 outline-none" />
-                  </div>
-                  <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">CPCT उत्तीर्ण तिथि</label>
-                    <input id="reg-cpct-date" type="date" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
-                  </div>
-                </div>
-
-                <div class="sm:col-span-2">
-                  <label class="block text-xs font-bold text-slate-700 mb-1">उच्च / तकनीकी योग्यता (Higher/Technical)</label>
-                  <input id="reg-tech" type="text" oninput="this.value = this.value.toUpperCase()" placeholder="उदा. PGDCA, DCA, TALLY, HINDI TYPING"
-                    class="upper-input w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-amber-500 outline-none" />
-                </div>
-
-                <!-- Appointment Order Upload (150 KB - 300 KB) -->
-                <div class="sm:col-span-2">
-                  <label class="block text-xs font-bold text-slate-700 mb-1">नियुक्ति आदेश अपलोड (PDF/JPG/PNG, 150 KB से 300 KB) *</label>
-                  <input id="reg-order-file" type="file" accept=".pdf,.jpg,.jpeg,.png" required onchange="validateOrderFile(this, 'reg-file-info')"
-                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-navy-50 file:text-navy-800 hover:file:bg-navy-100" />
-                  <p id="reg-file-info" class="text-[11px] text-slate-500 mt-1">फ़ाइल का आकार अनिवार्य रूप से <b>150 KB से 300 KB</b> के बीच होना चाहिए।</p>
-                </div>
-              </div>
-
-              <!-- Live Overall Eligibility Box -->
-              <div id="reg-eligibility-banner" class="rounded-2xl border p-3.5 bg-rose-50 border-rose-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div>
-                  <span class="font-extrabold text-rose-800">समग्र पात्रता स्थिति (Auto): </span>
-                  <span id="reg-overall-status" class="font-extrabold text-rose-700">अपात्र</span>
-                </div>
-                <span id="reg-eligibility-note" class="text-[11px] text-slate-600">5+ वर्ष अनुभव + CPCT हाँ + स्नातक/स्नातकोत्तर/तकनीकी आवश्यक</span>
-              </div>
-
-              <button id="reg-submit-btn" type="submit" class="w-full py-3.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
-                <i class="fa-solid fa-user-check"></i> रजिस्ट्रेशन सबमिट करें
-              </button>
-            </form>
-
-            <!-- 3. FORGOT PASSWORD FORM -->
-            <form id="form-forgot" onsubmit="handleForgotVerify(event)" class="hidden space-y-4">
-              <div class="mb-2">
-                <h2 class="text-xl font-extrabold text-navy-900">पासवर्ड रीसेट करें (Forgot Password)</h2>
-                <p class="text-xs text-slate-500 mt-0.5">अपना रजिस्टर्ड मोबाइल नंबर, जन्मतिथि (बिना स्लैश के) एवं पद चुनें</p>
-              </div>
-
-              <div id="forgot-step-1" class="space-y-3.5">
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">रजिस्टर्ड मोबाइल नंबर (10 अंक) *</label>
-                  <input id="fg-mobile" type="text" inputmode="numeric" maxlength="10" required oninput="forceDigits(this, 10)" placeholder="10 अंकों का मोबाइल नंबर"
-                    class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-amber-500 outline-none" />
-                </div>
-
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">जन्मतिथि (बिना स्लैश के: DDMMYYYY) *</label>
-                  <input id="fg-dob" type="text" inputmode="numeric" maxlength="8" required oninput="forceDigits(this, 8)" placeholder="उदा. 15081995"
-                    class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-semibold tracking-widest focus:ring-2 focus:ring-amber-500 outline-none" />
-                  <p class="text-[10px] text-slate-500 mt-0.5">दिन, महीना और वर्ष लगातार बिना `/` या `-` के लिखें</p>
-                </div>
-
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">पद चुनें (Post) *</label>
-                  <select id="fg-post" required class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-semibold bg-white focus:ring-2 focus:ring-amber-500 outline-none">
-                    <option value="सहायक प्रोग्रामर">सहायक प्रोग्रामर</option>
-                    <option value="डेटा एंट्री ऑपरेटर">डेटा एंट्री ऑपरेटर</option>
-                    <option value="भृत्य">भृत्य</option>
-                  </select>
-                </div>
-
-                <button type="submit" class="w-full py-3.5 rounded-xl bg-navy-700 hover:bg-navy-900 text-white font-bold text-sm transition flex items-center justify-center gap-2">
-                  <i class="fa-solid fa-magnifying-glass"></i> विवरण सत्यापित करें
-                </button>
-              </div>
-
-              <div id="forgot-step-2" class="hidden space-y-3.5 pt-2 border-t border-slate-200">
-                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-bold">
-                  <i class="fa-solid fa-circle-check mr-1"></i> सत्यापन सफल! अब अपना नया पासवर्ड सेट करें।
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">नया पासवर्ड *</label>
-                  <input id="fg-new-pwd" type="password" minlength="4" placeholder="नया पासवर्ड दर्ज करें"
-                    class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-amber-500 outline-none" />
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">नए पासवर्ड की पुष्टि करें *</label>
-                  <input id="fg-confirm-pwd" type="password" minlength="4" placeholder="दोबारा नया पासवर्ड दर्ज करें"
-                    class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-amber-500 outline-none" />
-                </div>
-                <button type="button" onclick="handleForgotReset()" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">
-                  नया पासवर्ड सुरक्षित करें
-                </button>
-              </div>
-            </form>
-  <!-- ==================== STRICT FIREBASE FIRESTORE MODULE ==================== -->
+  <!-- Firebase + App Script -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import {
-      getFirestore, doc, getDoc, setDoc, collection, getDocs, deleteDoc, updateDoc, query, where
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, addDoc, query, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBdWOtmDT3KC3yuJ2bRdbsMjxbZLTacpM4",
@@ -451,1380 +431,545 @@
       measurementId: "G-3GN34HDDGP"
     };
 
+    const GOOGLE_DRIVE_UPLOAD_URL = "https://script.google.com/macros/s/AKfycbw4uitdsT_iiz7e_DGdGxRMRwsB3kAey-z4cdiAFhy2NENcllMItlleWJwbe7A1R59Q/exec";
+
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    function formatFirebaseError(err) {
-      const code = (err && err.code) ? err.code : '';
-      const msg = (err && err.message) ? err.message : String(err);
-      if (code === 'permission-denied' || msg.toLowerCase().includes('permission')) {
-        return `Firestore अनुमति अस्वीकृत (permission-denied): कृपया Firebase Console में Firestore Rules अपडेट करें। विवरण: ${msg}`;
-      }
-      if (code === 'unavailable' || msg.toLowerCase().includes('network')) {
-        return `नेटवर्क त्रुटि: सर्वर से संपर्क नहीं हो पा रहा है। कृपया इंटरनेट कनेक्शन जांचें।`;
-      }
-      return `त्रुटि (${code || 'error'}): ${msg}`;
-    }
-
-    // Load portal settings & notices directly from Firestore
-    window.loadPortalFromFirestore = async function() {
-      try {
-        const cfgSnap = await getDoc(doc(db, "settings", "admin"));
-        if (cfgSnap.exists()) {
-          const data = cfgSnap.data();
-          if (data.adminPassword) window.state.adminPassword = data.adminPassword;
-        }
-        const linksSnap = await getDoc(doc(db, "settings", "links"));
-        if (linksSnap.exists() && Array.isArray(linksSnap.data().items)) {
-          window.state.links = linksSnap.data().items;
-        }
-        const noticeSnap = await getDocs(collection(db, "notices"));
-        const remoteNotices = [];
-        noticeSnap.forEach(d => remoteNotices.push({ id: d.id, ...d.data() }));
-        if (remoteNotices.length > 0) {
-          remoteNotices.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
-          window.state.notices = remoteNotices;
-        }
-        if (window.renderPublicSections) window.renderPublicSections();
-      } catch (err) {
-        if (window.showToast) window.showToast(formatFirebaseError(err), 'error');
-      }
+    // मध्य प्रदेश जिला व विधानसभा सूची
+    const MP_DATA = {
+      "SAGAR": ["REHLI", "SAGAR", "DEORI", "BANDA", "KHURAI", "SURKHI", "NARYOLI", "BINA"],
+      "BHOPAL": ["BHOPAL NORTH", "BHOPAL CENTRAL", "BHOPAL SOUTH-WEST", "GOVINDPURA", "HUZUR", "BERASIA", "NARELA"],
+      "INDORE": ["INDORE-1", "INDORE-2", "INDORE-3", "INDORE-4", "INDORE-5", "RAU", "MHOW", "SANWER", "DEPALPUR"],
+      "JABALPUR": ["JABALPUR EAST", "JABALPUR NORTH", "JABALPUR CANTONMENT", "JABALPUR WEST", "PANAGAR", "SIHORA", "PATAN", "BARGI"],
+      "GWALIOR": ["GWALIOR", "GWALIOR EAST", "GWALIOR SOUTH", "GWALIOR RURAL", "BHITARWAR", "DABRA"],
+      "UJJAIN": ["UJJAIN NORTH", "UJJAIN SOUTH", "GHATIYA", "TARANA", "MAHIDPUR", "NAGDA-KHACHROD", "BADNAGAR"],
+      "REWA": ["REWA", "SIRMOUR", "SEMARIYA", "TEONTHAR", "MANGAWAN", "GURH"],
+      "DAMOH": ["DAMOH", "PATHARIYA", "JABERA", "HATTA"],
+      "CHHATARPUR": ["CHHATARPUR", "CHANDLA", "RAJNAGAR", "MAHARAJPUR", "BIJAWAR", "MALHARA"],
+      "SATNA": ["SATNA", "CHITRAKOOT", "RAIGAON", "NAGOD", "RAMPUR-BAGHELAN"],
+      "VIDISHA": ["VIDISHA", "BASODA", "KURWAI", "SIRONJ", "SHAMSHABAD"],
+      "RAISEN": ["RAISEN", "SANCHI", "SILWANI", "UDAIPURA", "BHOJPUR"],
+      "NARMADAPURAM": ["NARMADAPURAM", "SEONI-MALWA", "SOHAGPUR", "PIPARIYA"],
+      "BETUL": ["BETUL", "MULTAI", "AMLA", "GHORADONGRI", "BHAINSDEHI"],
+      "CHHINDWARA": ["CHHINDWARA", "AMARWARA", "CHAURAI", "SAUSAR", "PARASIA", "JUNNARDEO"],
+      "SEONI": ["SEONI", "BARGHAT", "KEOLARI", "LAKHNADON"],
+      "BALAGHAT": ["BALAGHAT", "WARASEONI", "KATANGI", "LANJI", "PARASWADA", "BAIHAR"],
+      "MANDLA": ["MANDLA", "BICHHIYA", "NIWAS"],
+      "RATLAM": ["RATLAM CITY", "RATLAM RURAL", "SAILANA", "JAORA", "ALOT"],
+      "DEWAS": ["DEWAS", "SONKATCH", "HATPIPLYA", "KHATEGAON", "BAGLI"],
+      "DHAR": ["DHAR", "BADNAWAR", "SARDARPUR", "GANDHWANI", "KUKSHI", "MANAWAR", "DHARAMPURI"],
+      "KHARGONE": ["KHARGONE", "BHIKANGAON", "BADWAH", "MAHESHWAR", "KASRAWAD", "BHAGWANPURA"],
+      "KHANDWA": ["KHANDWA", "PANDHANA", "HARSUD", "MANDHATA"],
+      "MORENA": ["MORENA", "SABALGARH", "JOURA", "SUMAWALI", "DIMANI", "AMBAH"],
+      "BHIND": ["BHIND", "ATER", "LAHAR", "MEHGAON", "GOHAD"],
+      "SHIVPURI": ["SHIVPURI", "KARERA", "POHARI", "PICHHORE", "KOLARAS"],
+      "GUNA": ["GUNA", "BAMORI", "CHACHOURA", "RAGHOGARH"],
+      "TIKAMGARH": ["TIKAMGARH", "JATARA", "KHARGAPUR"],
+      "PANNA": ["PANNA", "GUNNAOR", "PAWAI"],
+      "KATNI": ["KATNI", "BADWARA", "VIJAYRAGHAVGARH", "BAHORIBAND"],
+      "SHAHDOL": ["SHAHDOL", "BYOHARI", "JAISINGHNAGAR"],
+      "SIDHI": ["SIDHI", "CHURHAT", "SIHAWAL", "DHAUHANI"],
+      "SINGRAULI": ["SINGRAULI", "CHITRANGI", "DEVSAR"],
+      "MANDSAUR": ["MANDSAUR", "MALHARGARH", "SUWASRA", "GAROTH"],
+      "NEEMUCH": ["NEEMUCH", "JAWAD", "MANASA"],
+      "SEHORE": ["SEHORE", "ASHTA", "ICHHAWAR", "BUDHNI"],
+      "RAJGARH": ["RAJGARH", "NARSINGHGARH", "BIAORA", "KHILCHIPUR", "SARANGPUR"]
     };
 
-    // Load all employees directly from Firestore
-    window.fbLoadEmployees = async function() {
-      try {
-        const snap = await getDocs(collection(db, "employees"));
-        const list = [];
-        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
-        list.sort((a, b) => (a.srNo || 0) - (b.srNo || 0));
-        window.state.employees = list;
-        if (window.updateRegSrNo) window.updateRegSrNo();
-        return list;
-      } catch (err) {
-        throw new Error(formatFirebaseError(err));
-      }
+    let currentUser = null;
+
+    // UI Helpers
+    window.toast = (msg, type = "info") => {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "fixed bottom-5 right-5 z-50 px-5 py-3 rounded-xl shadow-xl text-white text-sm font-medium max-w-sm " +
+        (type === "error" ? "bg-rose-600" : type === "success" ? "bg-emerald-600" : "bg-indigo-900");
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 4000);
     };
 
-    // Check duplicate mobile or aadhaar directly in Firestore
-    window.fbCheckDuplicate = async function(mobile, aadhaar) {
-      try {
-        const qMob = query(collection(db, "employees"), where("mobile", "==", mobile));
-        const mobSnap = await getDocs(qMob);
-        if (!mobSnap.empty) return { duplicate: true, field: 'मोबाइल नंबर' };
+    window.toggleMobileMenu = () => document.getElementById("mobileMenu").classList.toggle("hidden");
 
-        const qAad = query(collection(db, "employees"), where("aadhaar", "==", aadhaar));
-        const aadSnap = await getDocs(qAad);
-        if (!aadSnap.empty) return { duplicate: true, field: 'आधार नंबर' };
-
-        return { duplicate: false };
-      } catch (err) {
-        throw new Error(formatFirebaseError(err));
-      }
-    };
-
-    // Find employee by mobile directly in Firestore (for Login / Forgot Password)
-    window.fbGetEmployeeByMobile = async function(mobile) {
-      try {
-        const qMob = query(collection(db, "employees"), where("mobile", "==", mobile));
-        const snap = await getDocs(qMob);
-        if (snap.empty) return null;
-        const d = snap.docs[0];
-        return { id: d.id, ...d.data() };
-      } catch (err) {
-        throw new Error(formatFirebaseError(err));
-      }
-    };
-
-    // Strict Save Employee to Firestore
-    window.fbSaveEmployee = async function(emp) {
-      try {
-        await setDoc(doc(db, "employees", emp.id), emp);
-      } catch (err) {
-        throw new Error(formatFirebaseError(err));
-      }
-    };
-
-    // Strict Update Employee in Firestore
-    window.fbUpdateEmployee = async function(empId, updates) {
-      try {
-        await updateDoc(doc(db, "employees", empId), updates);
-      } catch (err) {
-        throw new Error(formatFirebaseError(err));
-      }
-    };
-
-    // Strict Delete Employee in Firestore
-    window.fbDeleteEmployee = async function(empId) {
-      try {
-        await deleteDoc(doc(db, "employees", empId));
-      } catch (err) {
-        throw new Error(formatFirebaseError(err));
-      }
-    };
-
-    // Documents metadata in Firestore
-    window.fbLoadDocuments = async function() {
-      try {
-        const snap = await getDocs(collection(db, "documents"));
-        const list = [];
-        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
-        window.state.documents = list;
-        return list;
-      } catch (err) {
-        throw new Error(formatFirebaseError(err));
-      }
-    };
-
-    window.fbSaveDocument = async function(docObj) {
-      try {
-        await setDoc(doc(db, "documents", docObj.id), docObj);
-      } catch (err) {
-        throw new Error(formatFirebaseError(err));
-      }
-    };
-
-    window.fbDeleteDocument = async function(docId) {
-      try {
-        await deleteDoc(doc(db, "documents", docId));
-      } catch (err) {
-        throw new Error(formatFirebaseError(err));
-      }
-    };
-
-    // Notices & Admin Settings in Firestore
-    window.fbSaveNotice = async function(notice) {
-      try {
-        await setDoc(doc(db, "notices", notice.id), notice);
-      } catch (err) {
-        throw new Error(formatFirebaseError(err));
-      }
-    };
-
-    window.fbDeleteNotice = async function(noticeId) {
-      try {
-        await deleteDoc(doc(db, "notices", noticeId));
-      } catch (err) {
-        throw new Error(formatFirebaseError(err));
-      }
-    };
-
-    window.fbSaveAdminPassword = async function(newPassword) {
-      try {
-        await setDoc(doc(db, "settings", "admin"), { adminPassword: newPassword }, { merge: true });
-      } catch (err) {
-        throw new Error(formatFirebaseError(err));
-      }
-    };
-
-    window.fbSaveLinks = async function(linksArray) {
-      try {
-        await setDoc(doc(db, "settings", "links"), { items: linksArray }, { merge: true });
-      } catch (err) {
-        throw new Error(formatFirebaseError(err));
-      }
-    };
-
-    // Initial load
-    window.loadPortalFromFirestore();
-  </script>
-
-  <!-- ==================== MAIN APPLICATION SCRIPT ==================== -->
-  <script>
-    // अपना Google Apps Script Web App URL यहाँ पेस्ट करें:
-    const GOOGLE_DRIVE_UPLOAD_URL = "https://script.google.com/macros/s/AKfycbw4uitdsT_iiz7e_DGdGxRMRwsB3kAey-z4cdiAFhy2NENcllMItlleWJwbe7A1R59Q/exec";
-
-    const SANCTIONED_POSTS = {
-      'सहायक प्रोग्रामर': 281,
-      'डेटा एंट्री ऑपरेटर': 792,
-      'भृत्य': 51
-    };
-    const TOTAL_SANCTIONED = 1124;
-
-    const MP_DISTRICTS = [
-      'AGAR MALWA', 'ALIRAJPUR', 'ANUPPUR', 'ASHOKNAGAR', 'BALAGHAT', 'BARWANI', 'BETUL',
-      'BHIND', 'BHOPAL', 'BURHANPUR', 'CHHATARPUR', 'CHHINDWARA', 'DAMOH', 'DATIA',
-      'DEWAS', 'DHAR', 'DINDORI', 'GUNA', 'GWALIOR', 'HARDA', 'HOSHANGABAD (NARMADAPURAM)',
-      'INDORE', 'JABALPUR', 'JHABUA', 'KATNI', 'KHANDWA', 'KHARGONE', 'MAIHAR', 'MANDLA',
-      'MANDSAUR', 'MAUGANJ', 'MORENA', 'NARSINGHPUR', 'NEEMUCH', 'NIWARI', 'PANDHURNA',
-      'PANNA', 'RAISEN', 'RAJGARH', 'RATLAM', 'REWA', 'SAGAR', 'SATNA', 'SEHORE', 'SEONI',
-      'SHAHDOL', 'SHAJAPUR', 'SHEOPUR', 'SHIVPURI', 'SIDHI', 'SINGRAULI', 'TIKAMGARH',
-      'UJJAIN', 'UMARIA', 'VIDISHA'
-    ];
-
-    const DEFAULT_NOTICES = [
-      { id: 'N1', date: '26/12/2026', title: 'कर्मचारी पंजीकरण सूचना', text: 'समस्त सहायक प्रोग्रामर, डेटा एंट्री ऑपरेटर एवं भृत्य अपना नया रजिस्ट्रेशन आधार नंबर एवं 50 KB से 300 KB के नियुक्ति आदेश के साथ पूर्ण करें।' },
-      { id: 'N2', date: '20/12/2026', title: 'पात्रता सत्यापन नियम', text: 'सहायक प्रोग्रामर एवं डेटा एंट्री ऑपरेटर हेतु 5+ वर्ष अनुभव, CPCT उत्तीर्ण एवं न्यूनतम स्नातक अनिवार्य है।' }
-    ];
-
-    const DEFAULT_LINKS = [
-      { id: 'L1', title: 'मुख्य निर्वाचन पदाधिकारी, मध्यप्रदेश', url: 'https://ceomadhyapradesh.nic.in' },
-      { id: 'L2', title: 'भारत निर्वाचन आयोग (ECI)', url: 'https://www.eci.gov.in' }
-    ];
-
-    // No demo employees & no silent localStorage fallback for data
-    window.state = {
-      adminPassword: '1234',
-      employees: [],
-      documents: [],
-      notices: DEFAULT_NOTICES,
-      links: DEFAULT_LINKS,
-      currentUser: null,
-      currentPage: 'dashboard',
-      verifiedForgotEmpId: null,
-      filters: { search: '', district: '', post: '', office: '', eligibility: '' },
-      charts: {}
-    };
-
-    function persistState() {
-      localStorage.setItem('mp_nb_admin_pwd', state.adminPassword);
-      localStorage.setItem('mp_nb_employees', JSON.stringify(state.employees));
-      localStorage.setItem('mp_nb_documents', JSON.stringify(state.documents));
-      localStorage.setItem('mp_nb_notices', JSON.stringify(state.notices));
-      localStorage.setItem('mp_nb_links', JSON.stringify(state.links));
-    }
-
-    window.mergeRemoteEmployees = function(remoteList) {
-      const map = new Map();
-      state.employees.forEach(e => map.set(e.id, e));
-      remoteList.forEach(e => map.set(e.id, e));
-      state.employees = Array.from(map.values()).sort((a, b) => (a.srNo || 0) - (b.srNo || 0));
-      persistState();
-      updateRegSrNo();
-    };
-
-    window.mergeRemoteDocuments = function(remoteList) {
-      const map = new Map();
-      state.documents.forEach(d => map.set(d.id, d));
-      remoteList.forEach(d => map.set(d.id, d));
-      state.documents = Array.from(map.values());
-      persistState();
-    };
-
-    // ==================== HELPERS ====================
-    function forceDigits(input, maxLen) {
-      input.value = input.value.replace(/\D/g, '').slice(0, maxLen);
-    }
-
-    function togglePwdVisibility(id, btn) {
-      const el = document.getElementById(id);
-      const icon = btn.querySelector('i');
-      if (el.type === 'password') {
-        el.type = 'text';
-        icon.className = 'fa-solid fa-eye-slash';
-      } else {
-        el.type = 'password';
-        icon.className = 'fa-solid fa-eye';
-      }
-    }
-
-    function showToast(msg, type = 'success') {
-      const container = document.getElementById('toast-container');
-      const colors = {
-        success: 'bg-emerald-600 text-white',
-        error: 'bg-rose-600 text-white',
-        warning: 'bg-amber-600 text-white',
-        info: 'bg-navy-800 text-white'
-      };
-      const icons = {
-        success: 'fa-circle-check',
-        error: 'fa-circle-exclamation',
-        warning: 'fa-triangle-exclamation',
-        info: 'fa-circle-info'
-      };
-      const el = document.createElement('div');
-      el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
-      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i><span>${msg}</span>`;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 300);
-      }, 3600);
-    }
-
-    let modalOnConfirm = null;
-    function openAppModal({ title, message, confirmText = 'पुष्टि करें', confirmClass = 'bg-navy-700 hover:bg-navy-900', onConfirm }) {
-      document.getElementById('modal-title').textContent = title;
-      document.getElementById('modal-message').textContent = message;
-      const btn = document.getElementById('modal-confirm-btn');
-      btn.textContent = confirmText;
-      btn.className = `px-4 py-2 rounded-xl text-white text-sm font-semibold ${confirmClass}`;
-      modalOnConfirm = onConfirm;
-      const modal = document.getElementById('app-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeAppModal() {
-      const modal = document.getElementById('app-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      modalOnConfirm = null;
-    }
-
-    document.getElementById('modal-confirm-btn').addEventListener('click', () => {
-      const fn = modalOnConfirm;
-      closeAppModal();
-      if (fn) fn();
-    });
-
-    function fileToBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const res = reader.result || '';
-          resolve(res.split(',')[1] || '');
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
+    window.showSection = (name) => {
+      ["home", "voice", "gallery", "about", "auth", "dashboard"].forEach(s => {
+        document.getElementById("sec-" + s).classList.toggle("hidden", s !== name);
       });
-    // Strict 50 KB to 300 KB Validation (50 * 1024 to 300 * 1024 bytes)
-    function validateOrderFile(input, infoId) {
-      const infoEl = document.getElementById(infoId);
-      const file = input.files && input.files[0];
-      if (!file) {
-        if (infoEl) {
-          infoEl.innerHTML = 'फ़ाइल का आकार अनिवार्य रूप से <b>50 KB से 300 KB</b> के बीच होना चाहिए।';
-          infoEl.className = 'text-[11px] text-slate-500 mt-1';
-        }
-        return false;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.switchAuthTab = (tab) => {
+      ["login", "register", "forgot"].forEach(t => {
+        document.getElementById("form" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1));
+        btn.className = t === tab ? "py-3.5 bg-indigo-900 text-white" : "py-3.5 text-slate-700 hover:bg-slate-200";
+      });
+    };
+
+    window.switchDashTab = (tab) => {
+      ["idcard", "docs", "donation"].forEach(t => {
+        document.getElementById("dtab-" + t).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById("dt-" + t);
+        btn.className = t === tab ? "px-4 py-2 rounded-xl text-sm font-bold bg-indigo-900 text-white" : "px-4 py-2 rounded-xl text-sm font-bold bg-white border text-slate-700";
+      });
+      if (tab === "docs") loadMyDocs();
+      if (tab === "donation") loadMyDonations();
+    };
+
+    // Init Districts
+    const distSel = document.getElementById("regDistrict");
+    distSel.innerHTML = `<option value="">जिला चुनें</option>` +
+      Object.keys(MP_DATA).sort().map(d => `<option value="${d}">${d}</option>`).join("");
+
+    window.populateAssemblies = () => {
+      const d = document.getElementById("regDistrict").value;
+      const aSel = document.getElementById("regAssembly");
+      if (!d || !MP_DATA[d]) {
+        aSel.innerHTML = `<option value="">पहले जिला चुनें</option>`;
+        return;
       }
-      const minBytes = 50 * 1024;
-      const maxBytes = 300 * 1024;
-      const sizeKB = Math.round(file.size / 1024);
-      if (file.size < minBytes || file.size > maxBytes) {
-        input.value = '';
-        if (infoEl) {
-          infoEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> अमान्य फ़ाइल आकार (${sizeKB} KB)! कृपया <b>50 KB से 300 KB</b> के बीच की फ़ाइल चुनें।`;
-          infoEl.className = 'text-[11px] text-rose-600 font-bold mt-1';
-        }
-        showToast(`फ़ाइल आकार ${sizeKB} KB है। केवल 50 KB से 300 KB मान्य है।`, 'error');
-        return false;
-      }
-      if (infoEl) {
-        infoEl.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> मान्य फ़ाइल चयनित: ${file.name} (${sizeKB} KB)`;
-        infoEl.className = 'text-[11px] text-emerald-700 font-bold mt-1';
-      }
-      return true;
-    }
+      aSel.innerHTML = `<option value="">विधानसभा चुनें</option>` +
+        MP_DATA[d].map(a => `<option value="${a}">${a}</option>`).join("");
+    };
 
-    // ==================== ELIGIBILITY CALCULATION ====================
-    function calcExperienceYears(joiningDate) {
-      if (!joiningDate) return 0;
-      const start = new Date(joiningDate);
-      if (isNaN(start.getTime())) return 0;
-      const years = (new Date() - start) / (1000 * 60 * 60 * 24 * 365.25);
-      return Math.max(0, Math.round(years * 10) / 10);
-    }
+    window.toggleCpctFields = () => {
+      const isPeon = document.getElementById("regPost").value === "PEON";
+      document.getElementById("cpctBox").classList.toggle("hidden", isPeon);
+      document.getElementById("cpctScoreBox").classList.toggle("hidden", isPeon);
+    };
 
-    function getEligibility(emp) {
-      const exp = calcExperienceYears(emp.joiningDate);
-      const expOk = exp >= 5;
-      if (emp.post === 'भृत्य') {
-        return { exp, expOk, cpctOk: true, gradOk: true, eligible: expOk, note: 'भृत्य हेतु केवल 5+ वर्ष अनुभव आवश्यक है' };
-      }
-      const cpctOk = emp.cpctStatus === 'हाँ';
-      const gradOk = ['स्नातक', 'स्नातकोत्तर', 'तकनीकी'].includes(emp.education);
-      const eligible = expOk && cpctOk && gradOk;
-      return { exp, expOk, cpctOk, gradOk, eligible, note: '5+ वर्ष अनुभव + CPCT हाँ + स्नातक/स्नातकोत्तर/तकनीकी आवश्यक' };
-    }
+    // Load Public Notices & Gallery from Firestore
+    async function loadPublicContent() {
+      try {
+        const snap = await getDocs(collection(db, "notices"));
+        const notices = [];
+        snap.forEach(d => notices.push({ id: d.id, ...d.data() }));
+        notices.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
 
-    function dobToDDMMYYYY(isoDate) {
-      if (!isoDate || !isoDate.includes('-')) return '';
-      const [y, m, d] = isoDate.split('-');
-      return `${d}${m}${y}`;
-    }
+        const homeGrid = document.getElementById("homeNoticesGrid");
+        const allList = document.getElementById("allNoticesList");
 
-    // ==================== PUBLIC HOME & AUTH ====================
-    function populateDistrictSelect() {
-      const sel = document.getElementById('reg-district');
-      if (!sel) return;
-      sel.innerHTML = `<option value="">-- जिला चुनें --</option>` + MP_DISTRICTS.map(d => `<option value="${d}">${d}</option>`).join('');
-    }
-
-    function updateRegSrNo() {
-      const el = document.getElementById('reg-srno');
-      if (el) el.textContent = '#' + (state.employees.length + 1);
-    }
-
-    window.renderPublicSections = function() {
-      const nList = document.getElementById('public-notices-list');
-      if (nList) {
-        nList.innerHTML = state.notices.length ? state.notices.map(n => `
-          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <h4 class="font-bold text-xs text-navy-900">${n.title}</h4>
-              <span class="text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full shrink-0">${n.date}</span>
+        if (notices.length === 0) {
+          homeGrid.innerHTML = `<div class="bg-white p-5 rounded-xl border text-sm text-slate-500 col-span-3">अभी कोई नई सूचना प्रकाशित नहीं है।</div>`;
+          allList.innerHTML = `<div class="bg-white p-6 rounded-xl border text-sm text-slate-500">अभी कोई नई सूचना उपलब्ध नहीं है।</div>`;
+        } else {
+          homeGrid.innerHTML = notices.slice(0, 3).map(n => `
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+              <div class="text-xs text-amber-600 font-bold mb-1">${n.date || ""}</div>
+              <h4 class="font-bold text-indigo-950 mb-1">${n.title || ""}</h4>
+              <p class="text-xs text-slate-600 line-clamp-3">${n.body || ""}</p>
             </div>
-            <p class="text-[11px] text-slate-600 leading-relaxed">${n.text}</p>
-          </div>
-        `).join('') : `<p class="text-xs text-slate-500 text-center py-4">वर्तमान में कोई नई सूचना नहीं है।</p>`;
+          `).join("");
+          allList.innerHTML = notices.map(n => `
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+              <div class="text-xs text-amber-600 font-bold mb-1">${n.date || ""}</div>
+              <h4 class="font-bold text-lg text-indigo-950 mb-2">${n.title || ""}</h4>
+              <p class="text-sm text-slate-700 whitespace-pre-line">${n.body || ""}</p>
+              ${n.link ? `<a href="${n.link}" target="_blank" class="inline-block mt-3 text-sm text-indigo-700 font-bold hover:underline">लिंक खोलें →</a>` : ""}
+            </div>
+          `).join("");
+        }
+      } catch (e) {
+        document.getElementById("homeNoticesGrid").innerHTML = `<div class="bg-white p-5 rounded-xl border text-sm text-slate-500 col-span-3">सूचनाएँ लोड नहीं हो सकीं।</div>`;
       }
-
-      const lList = document.getElementById('public-links-list');
-      if (lList) {
-        lList.innerHTML = state.links.length ? state.links.map(l => `
-          <a href="${l.url}" target="_blank" rel="noopener" class="flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:bg-navy-50 hover:border-navy-200 transition text-xs font-bold text-navy-800">
-            <span><i class="fa-solid fa-arrow-up-right-from-square text-amber-600 mr-2"></i>${l.title}</span>
-            <i class="fa-solid fa-chevron-right text-slate-400 text-[10px]"></i>
-          </a>
-        `).join('') : `<p class="text-xs text-slate-500 text-center py-2">कोई लिंक उपलब्ध नहीं है।</p>`;
-      }
-    };
-
-    function showAuthTab(tab) {
-      ['login', 'register', 'forgot'].forEach(t => {
-        document.getElementById(`form-${t}`).classList.toggle('hidden', t !== tab);
-        const btn = document.getElementById(`auth-tab-${t}`);
-        btn.className = t === tab
-          ? 'py-2.5 rounded-xl bg-white text-navy-900 shadow-sm transition'
-          : 'py-2.5 rounded-xl text-slate-600 hover:text-navy-900 transition';
-      });
-      if (tab === 'register') {
-        updateRegSrNo();
-        handleRegPostChange();
-      }
-      if (tab === 'forgot') {
-        state.verifiedForgotEmpId = null;
-        document.getElementById('forgot-step-1').classList.remove('hidden');
-        document.getElementById('forgot-step-2').classList.add('hidden');
-      }
-    }
-
-    function handleRegPostChange() {
-      const post = document.getElementById('reg-post').value;
-      const cpctSel = document.getElementById('reg-cpct');
-      if (post === 'भृत्य') {
-        cpctSel.value = 'NA';
-        cpctSel.disabled = true;
-      } else {
-        cpctSel.disabled = false;
-        if (cpctSel.value === 'NA') cpctSel.value = 'नहीं';
-      }
-      handleRegCpctChange();
-    }
-
-    function handleRegCpctChange() {
-      const post = document.getElementById('reg-post').value;
-      const cpct = document.getElementById('reg-cpct').value;
-      document.getElementById('reg-cpct-details').classList.toggle('hidden', !(post !== 'भृत्य' && cpct === 'हाँ'));
-      updateRegAutoFields();
-    }
-
-    function updateRegAutoFields() {
-      const post = document.getElementById('reg-post').value;
-      const joiningDate = document.getElementById('reg-joining').value;
-      const education = document.getElementById('reg-edu').value;
-      const cpctStatus = document.getElementById('reg-cpct').value;
-
-      const eg = getEligibility({ post, joiningDate, education, cpctStatus });
-      document.getElementById('reg-exp-years').textContent = `${eg.exp} वर्ष`;
-      const expEl = document.getElementById('reg-exp-eligible');
-      expEl.textContent = eg.expOk ? 'हाँ' : 'नहीं';
-      expEl.className = `font-extrabold ${eg.expOk ? 'text-emerald-600' : 'text-rose-600'}`;
-
-      const banner = document.getElementById('reg-eligibility-banner');
-      const statusEl = document.getElementById('reg-overall-status');
-      const noteEl = document.getElementById('reg-eligibility-note');
-
-      banner.className = `rounded-2xl border p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs ${eg.eligible ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'}`;
-      statusEl.textContent = eg.eligible ? 'पात्र (ELIGIBLE)' : 'अपात्र (INELIGIBLE)';
-      statusEl.className = `font-extrabold ${eg.eligible ? 'text-emerald-700' : 'text-rose-700'}`;
-      noteEl.textContent = eg.note;
-    }
-
-    async function handleRegister(e) {
-      e.preventDefault();
-      const aadhaar = document.getElementById('reg-aadhaar').value.trim();
-      const mobile = document.getElementById('reg-mobile').value.trim();
-      const password = document.getElementById('reg-password').value;
-      const fileInput = document.getElementById('reg-order-file');
-      const file = fileInput.files && fileInput.files[0];
-
-      if (!/^\d{12}$/.test(aadhaar)) {
-        showToast('कृपया ठीक 12 अंकों का मान्य आधार नंबर दर्ज करें।', 'error');
-        return;
-      }
-      if (!/^\d{10}$/.test(mobile)) {
-        showToast('कृपया ठीक 10 अंकों का मान्य मोबाइल नंबर दर्ज करें।', 'error');
-        return;
-      }
-      if (!file) {
-        showToast('कृपया 50 KB से 300 KB का नियुक्ति आदेश अपलोड करें।', 'error');
-        return;
-      }
-      const sizeKB = Math.round(file.size / 1024);
-      if (file.size < 50 * 1024 || file.size > 300 * 1024) {
-        showToast(`फ़ाइल आकार ${sizeKB} KB है। केवल 50 KB से 300 KB मान्य है।`, 'error');
-        return;
-      }
-
-      const btn = document.getElementById('reg-submit-btn');
-      const originalText = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> जाँच व सबमिट हो रहा है...';
 
       try {
-        // 1. Strict Duplicate Check directly against Firebase Firestore
-        const dup = await window.fbCheckDuplicate(mobile, aadhaar);
-        if (dup.duplicate) {
-          showToast(`यह ${dup.field} पहले से पंजीकृत है! डबल रजिस्ट्रेशन की अनुमति नहीं है।`, 'error');
-          btn.disabled = false;
-          btn.innerHTML = originalText;
-          return;
+        const gSnap = await getDocs(collection(db, "gallery"));
+        const photos = [];
+        gSnap.forEach(d => photos.push({ id: d.id, ...d.data() }));
+        photos.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+        const gGrid = document.getElementById("galleryGrid");
+        if (photos.length === 0) {
+          gGrid.innerHTML = `<div class="bg-white p-6 rounded-xl border text-sm text-slate-500 col-span-3">अभी गैलरी में कोई फ़ोटो अपलोड नहीं की गई है।</div>`;
+        } else {
+          gGrid.innerHTML = photos.map(p => `
+            <div class="bg-white rounded-2xl overflow-hidden border shadow-sm">
+              <img src="${p.url}" class="w-full h-56 object-cover" />
+              <div class="p-3">
+                <div class="font-bold text-sm text-indigo-950">${p.title || ""}</div>
+                <div class="text-xs text-slate-500">${p.date || ""}</div>
+              </div>
+            </div>
+          `).join("");
         }
+      } catch (e) {}
+    }
 
-        const district = document.getElementById('reg-district').value.toUpperCase();
-        const post = document.getElementById('reg-post').value;
-        let uploadedDocUrl = '';
-        let uploadedFileId = 'DOC' + Date.now();
+    // Unified Login (User -> index dashboard | Admin/District Admin -> admin.html)
+    window.handleLogin = async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("loginId").value.trim();
+      const pass = document.getElementById("loginPass").value;
+      const btn = document.getElementById("btnLogin");
+      btn.disabled = true; btn.textContent = "जाँच हो रही है...";
 
-        // 2. Upload to Google Drive if URL configured
-        if (GOOGLE_DRIVE_UPLOAD_URL && GOOGLE_DRIVE_UPLOAD_URL.trim() !== '') {
-          const base64 = await fileToBase64(file);
-          const resp = await fetch(GOOGLE_DRIVE_UPLOAD_URL.trim(), {
-            method: 'POST',
-            body: JSON.stringify({
-              action: 'upload',
-              role: 'user',
-              mobile,
-              district,
-              docType: 'APPOINTMENT_ORDER',
-              fileName: `${mobile}_APPOINTMENT_ORDER_${file.name}`,
-              mimeType: file.type || 'application/pdf',
-              base64
-            })
-          });
-          const result = await resp.json();
-          if (result && result.status === 'success') {
-            uploadedDocUrl = result.url || '';
-            uploadedFileId = result.fileId || uploadedFileId;
+      try {
+        // Super Admin check (default admin / 1234 or stored in Firestore settings/superadmin)
+        if (id.toLowerCase() === "admin") {
+          let storedAdminPass = "1234";
+          try {
+            const admDoc = await getDoc(doc(db, "settings", "superadmin"));
+            if (admDoc.exists() && admDoc.data().password) {
+              storedAdminPass = admDoc.data().password;
+            }
+          } catch (_) {}
+
+          if (pass === storedAdminPass) {
+            sessionStorage.setItem("mpnb_session", JSON.stringify({ role: "superadmin", name: "SUPER ADMIN", mobile: "admin", district: "ALL" }));
+            window.location.href = "admin.html";
+            return;
           } else {
-            throw new Error(result && result.message ? result.message : 'Google Drive अपलोड विफल रहा।');
+            toast("गलत एडमिन पासवर्ड!", "error");
+            return;
           }
         }
 
-        // 3. Calculate next Sr. No. from Firestore
-        const existing = await window.fbLoadEmployees();
-        const emp = {
-          id: 'EMP' + Date.now(),
-          srNo: existing.length + 1,
-          district,
-          assembly: document.getElementById('reg-assembly').value.trim().toUpperCase(),
-          officeType: document.getElementById('reg-office').value,
-          post,
-          fullName: document.getElementById('reg-name').value.trim().toUpperCase(),
-          aadhaar,
+        // Regular User or District Admin lookup in Firestore
+        const userRef = doc(db, "users", id);
+        const userSnap = await getDoc(userRef);
+        if (!userSnap.exists()) {
+          toast("यह मोबाइल नंबर रजिस्टर्ड नहीं है।", "error");
+          return;
+        }
+        const data = userSnap.data();
+        if (data.password !== pass) {
+          toast("पासवर्ड गलत है।", "error");
+          return;
+        }
+
+        sessionStorage.setItem("mpnb_session", JSON.stringify({
+          role: data.role || "user",
+          mobile: data.mobile,
+          name: data.fullName,
+          district: data.district
+        }));
+
+        if (data.role === "district_admin" || data.role === "superadmin") {
+          window.location.href = "admin.html";
+          return;
+        }
+
+        currentUser = data;
+        openUserDashboard();
+        toast("लॉगिन सफल!", "success");
+      } catch (err) {
+        toast("सर्वर/कनेक्शन त्रुटि: " + err.message, "error");
+      } finally {
+        btn.disabled = false; btn.textContent = "लॉगिन करें";
+      }
+    };
+
+    // Registration
+    window.handleRegister = async (e) => {
+      e.preventDefault();
+      const mobile = document.getElementById("regMobile").value.trim();
+      const aadhaar = document.getElementById("regAadhaar").value.trim();
+      if (mobile.length !== 10) return toast("मोबाइल नंबर 10 अंकों का होना चाहिए।", "error");
+      if (aadhaar.length !== 12) return toast("आधार नंबर 12 अंकों का होना चाहिए।", "error");
+
+      const btn = document.getElementById("btnRegister");
+      btn.disabled = true; btn.textContent = "सेव हो रहा है...";
+
+      try {
+        // Duplicate Mobile check
+        const mCheck = await getDoc(doc(db, "users", mobile));
+        if (mCheck.exists()) {
+          toast("यह मोबाइल नंबर पहले से रजिस्टर्ड है!", "error");
+          return;
+        }
+
+        // Duplicate Aadhaar check
+        const aQuery = query(collection(db, "users"), where("aadhaar", "==", aadhaar));
+        const aSnap = await getDocs(aQuery);
+        if (!aSnap.empty) {
+          toast("इस आधार नंबर से पहले ही रजिस्ट्रेशन हो चुका है!", "error");
+          return;
+        }
+
+        const joinDate = document.getElementById("regJoinDate").value;
+        const post = document.getElementById("regPost").value;
+        const edu = document.getElementById("regEdu").value;
+        const cpct = post === "PEON" ? "NA" : document.getElementById("regCpct").value;
+
+        const expYears = joinDate ? ((Date.now() - new Date(joinDate).getTime()) / (1000 * 60 * 60 * 24 * 365.25)).toFixed(1) : "0";
+        const isGrad = (edu === "GRADUATE" || edu === "POST GRADUATE");
+        const eligible = post === "PEON"
+          ? (parseFloat(expYears) >= 5 ? "ELIGIBLE" : "NOT ELIGIBLE")
+          : (parseFloat(expYears) >= 5 && cpct === "YES" && isGrad ? "ELIGIBLE" : "NOT ELIGIBLE");
+
+        const userData = {
           mobile,
-          password,
-          dob: document.getElementById('reg-dob').value,
-          joiningDate: document.getElementById('reg-joining').value,
-          education: document.getElementById('reg-edu').value,
-          cpctStatus: post === 'भृत्य' ? 'NA' : document.getElementById('reg-cpct').value,
-          cpctScore: post === 'भृत्य' ? '' : document.getElementById('reg-cpct-score').value.trim().toUpperCase(),
-          cpctDate: post === 'भृत्य' ? '' : document.getElementById('reg-cpct-date').value,
-          technicalQualification: document.getElementById('reg-tech').value.trim().toUpperCase(),
-          appointmentOrderUrl: uploadedDocUrl,
-          appointmentOrderName: file.name,
-          appointmentOrderSizeKB: sizeKB,
-          isDistrictAdmin: false,
-          approvalStatus: 'Pending',
+          aadhaar,
+          aadhaarLast4: aadhaar.slice(-4),
+          fullName: document.getElementById("regName").value.trim().toUpperCase(),
+          dob: document.getElementById("regDob").value.trim(),
+          district: document.getElementById("regDistrict").value,
+          assembly: document.getElementById("regAssembly").value,
+          officeType: document.getElementById("regOffice").value,
+          post,
+          joiningDate: joinDate,
+          expYears,
+          education: edu,
+          cpctStatus: cpct,
+          cpctScore: document.getElementById("regCpctScore").value.trim().toUpperCase(),
+          technicalQualification: document.getElementById("regTech").value.trim().toUpperCase(),
+          eligibility: eligible,
+          password: document.getElementById("regPass").value,
+          role: "user",
+          status: "PENDING",
+          photoUrl: "",
           createdAt: new Date().toISOString()
         };
 
-        const docRecord = {
-          id: uploadedFileId,
-          fileId: uploadedFileId,
-          ownerMobile: mobile,
-          ownerName: emp.fullName,
-          district,
-          docType: 'APPOINTMENT_ORDER',
-          fileName: `${mobile}_APPOINTMENT_ORDER_${file.name}`,
-          sizeKB,
-          url: uploadedDocUrl,
-          uploadedAt: new Date().toISOString()
-        };
-
-        // 4. STRICT WRITE TO FIREBASE FIRESTORE (throws error if fails — NO fake success!)
-        await window.fbSaveEmployee(emp);
-        await window.fbSaveDocument(docRecord);
-
-        state.employees.push(emp);
-        state.documents.unshift(docRecord);
-
-        showToast('आपका रजिस्ट्रेशन सफलतापूर्वक सेव हो गया! अब मोबाइल नंबर व पासवर्ड से लॉगिन करें।', 'success');
-        document.getElementById('form-register').reset();
-        document.getElementById('reg-file-info').innerHTML = 'फ़ाइल का आकार अनिवार्य रूप से <b>50 KB से 300 KB</b> के बीच होना चाहिए।';
-        document.getElementById('reg-file-info').className = 'text-[11px] text-slate-500 mt-1';
-        showAuthTab('login');
-        document.getElementById('login-id').value = mobile;
+        await setDoc(doc(db, "users", mobile), userData);
+        toast("रजिस्ट्रेशन सफलतापूर्वक पूर्ण हुआ! अब आप लॉगिन कर सकते हैं।", "success");
+        document.getElementById("formRegister").reset();
+        switchAuthTab("login");
       } catch (err) {
-        showToast(err.message || 'रजिस्ट्रेशन सेव करने में त्रुटि आई।', 'error');
+        toast("डेटा सेव नहीं हो सका: " + err.message, "error");
       } finally {
-        btn.disabled = false;
-        btn.innerHTML = originalText;
+        btn.disabled = false; btn.textContent = "रजिस्ट्रेशन पूर्ण करें";
       }
-    }
+    };
 
-    async function handleLogin(e) {
+    // Forgot Password (Mobile + DOB DDMMYYYY + Post + Aadhaar Last 4)
+    window.handleForgot = async (e) => {
       e.preventDefault();
-      const id = document.getElementById('login-id').value.trim();
-      const pwd = document.getElementById('login-password').value;
-
-      if (id.toLowerCase() === 'admin') {
-        if (pwd === state.adminPassword) {
-          state.currentUser = { role: 'superadmin', name: 'सुपर एडमिन', id: 'admin' };
-          try {
-            await window.fbLoadEmployees();
-            await window.fbLoadDocuments();
-          } catch (err) {
-            showToast(err.message, 'error');
-          }
-          enterApp();
-          showToast('सुपर एडमिन पैनल में आपका स्वागत है।', 'success');
-        } else {
-          showToast('गलत पासवर्ड! कृपया सही पासवर्ड दर्ज करें।', 'error');
-        }
-        return;
-      }
+      const mobile = document.getElementById("fpMobile").value.trim();
+      const dob = document.getElementById("fpDob").value.trim();
+      const post = document.getElementById("fpPost").value;
+      const last4 = document.getElementById("fpAadhaarLast4").value.trim();
+      const newPass = document.getElementById("fpNewPass").value;
 
       try {
-        const user = await window.fbGetEmployeeByMobile(id);
-        if (!user) {
-          showToast('यह मोबाइल नंबर पंजीकृत नहीं है। कृपया पहले रजिस्ट्रेशन करें।', 'error');
+        const ref = doc(db, "users", mobile);
+        const snap = await getDoc(ref);
+        if (!snap.exists()) return toast("मोबाइल नंबर नहीं मिला।", "error");
+
+        const d = snap.data();
+        if (d.dob !== dob || d.post !== post || (d.aadhaarLast4 || "") !== last4) {
+          toast("जानकारी मेल नहीं खाई। कृपया सही विवरण दर्ज करें।", "error");
           return;
         }
-        if (user.password !== pwd) {
-          showToast('गलत पासवर्ड! पासवर्ड भूल गए विकल्प से नया पासवर्ड बनाएं।', 'error');
-          return;
-        }
-
-        state.currentUser = {
-          role: user.isDistrictAdmin ? 'district_admin' : 'user',
-          name: user.fullName,
-          mobile: user.mobile,
-          district: user.district,
-          empId: user.id
-        };
-        await window.fbLoadEmployees();
-        await window.fbLoadDocuments();
-        enterApp();
-        showToast(`स्वागत है, ${user.fullName}!`, 'success');
+        await updateDoc(ref, { password: newPass });
+        toast("नया पासवर्ड सफलतापूर्वक सेट हो गया!", "success");
+        document.getElementById("formForgot").reset();
+        switchAuthTab("login");
       } catch (err) {
-        showToast(err.message || 'लॉगिन करने में त्रुटि आई।', 'error');
+        toast("त्रुटि: " + err.message, "error");
       }
-    }
+    };
 
-    async function handleForgotVerify(e) {
-      e.preventDefault();
-      const mobile = document.getElementById('fg-mobile').value.trim();
-      const dobInput = document.getElementById('fg-dob').value.trim();
-      const post = document.getElementById('fg-post').value;
+    function openUserDashboard() {
+      document.getElementById("navLoginBtn").classList.add("hidden");
+      document.getElementById("mNavLoginBtn").classList.add("hidden");
+      document.getElementById("navDashBtn").classList.remove("hidden");
+      document.getElementById("mNavDashBtn").classList.remove("hidden");
 
-      if (!/^\d{10}$/.test(mobile)) {
-        showToast('कृपया 10 अंकों का रजिस्टर्ड मोबाइल नंबर दर्ज करें।', 'error');
-        return;
-      }
-      if (!/^\d{8}$/.test(dobInput)) {
-        showToast('जन्मतिथि बिना स्लैश के 8 अंकों (DDMMYYYY) में दर्ज करें, जैसे 15081995।', 'error');
-        return;
-      }
+      document.getElementById("dashWelcome").textContent = "स्वागत है, " + currentUser.fullName;
+      document.getElementById("dashSub").textContent = `${currentUser.post} | ${currentUser.district} (${currentUser.assembly}) | स्थिति: ${currentUser.status || "PENDING"}`;
 
-      try {
-        const emp = await window.fbGetEmployeeByMobile(mobile);
-        if (!emp || emp.post !== post || dobToDDMMYYYY(emp.dob) !== dobInput) {
-          showToast('विवरण मेल नहीं खाया! कृपया सही मोबाइल नंबर, जन्मतिथि (DDMMYYYY) एवं पद जांचें।', 'error');
-          return;
-        }
-        state.verifiedForgotEmpId = emp.id;
-        document.getElementById('forgot-step-1').classList.add('hidden');
-        document.getElementById('forgot-step-2').classList.remove('hidden');
-        showToast('विवरण सत्यापित! अब नया पासवर्ड दर्ज करें।', 'success');
-      } catch (err) {
-        showToast(err.message || 'सत्यापन में त्रुटि आई।', 'error');
-      }
-    }
+      document.getElementById("idName").textContent = currentUser.fullName;
+      document.getElementById("idPost").textContent = currentUser.post;
+      document.getElementById("idDistrict").textContent = currentUser.district;
+      document.getElementById("idAssembly").textContent = currentUser.assembly;
+      document.getElementById("idMobile").textContent = currentUser.mobile;
 
-    async function handleForgotReset() {
-      const p1 = document.getElementById('fg-new-pwd').value;
-      const p2 = document.getElementById('fg-confirm-pwd').value;
-      if (!p1 || p1.length < 4) {
-        showToast('पासवर्ड कम से कम 4 अक्षरों का होना चाहिए।', 'error');
-        return;
-      }
-      if (p1 !== p2) {
-        showToast('दोनों पासवर्ड एक समान नहीं हैं।', 'error');
-        return;
-      }
-      try {
-        await window.fbUpdateEmployee(state.verifiedForgotEmpId, { password: p1 });
-        showToast('नया पासवर्ड सफलतापूर्वक सेट हो गया! अब लॉगिन करें।', 'success');
-        showAuthTab('login');
-        document.getElementById('login-id').value = document.getElementById('fg-mobile').value.trim();
-      } catch (err) {
-        showToast(err.message || 'पासवर्ड अपडेट करने में त्रुटि आई।', 'error');
-      }
-    }
+      const photo = currentUser.photoUrl || "https://via.placeholder.com/100x120?text=PHOTO";
+      document.getElementById("profilePhotoPreview").src = photo;
+      document.getElementById("idCardPhoto").src = photo;
 
-    // ==================== EMPLOYEES LIST VIEW ====================
-    function renderEmployeesView(el) {
-      const isSuper = state.currentUser.role === 'superadmin';
-      el.innerHTML = `
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <h3 class="font-extrabold text-base text-navy-900">पंजीकृत कर्मचारी सूची</h3>
-            <div class="flex gap-2 no-print">
-              <button onclick="exportExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
-                <i class="fa-solid fa-file-excel"></i> Excel डाउनलोड
-              </button>
-              <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-navy-700 hover:bg-navy-900 text-white text-xs font-bold flex items-center gap-1.5">
-                <i class="fa-solid fa-print"></i> प्रिंट
-              </button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 no-print">
-            <input type="text" placeholder="नाम, मोबाइल या आधार खोजें..." value="${state.filters.search}"
-              oninput="state.filters.search=this.value; renderEmployeeRows()"
-              class="px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-amber-500" />
-            ${isSuper ? `
-              <select onchange="state.filters.district=this.value; renderEmployeeRows()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
-                <option value="">सभी जिले</option>
-                ${MP_DISTRICTS.map(d => `<option value="${d}" ${state.filters.district === d ? 'selected' : ''}>${d}</option>`).join('')}
-              </select>
-            ` : `<div class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-navy-900">${state.currentUser.district}</div>`}
-            <select onchange="state.filters.office=this.value; renderEmployeeRows()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
-              <option value="">सभी कार्यालय</option>
-              <option value="जिला निर्वाचन कार्यालय">जिला निर्वाचन कार्यालय</option>
-              <option value="ERO">ERO</option>
-              <option value="AERO">AERO</option>
-            </select>
-            <select onchange="state.filters.post=this.value; renderEmployeeRows()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
-              <option value="">सभी पद</option>
-              <option value="सहायक प्रोग्रामर">सहायक प्रोग्रामर</option>
-              <option value="डेटा एंट्री ऑपरेटर">डेटा एंट्री ऑपरेटर</option>
-              <option value="भृत्य">भृत्य</option>
-            </select>
-            <select onchange="state.filters.eligibility=this.value; renderEmployeeRows()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
-              <option value="">सभी पात्रता</option>
-              <option value="eligible">पात्र (Eligible)</option>
-              <option value="ineligible">अपात्र (Ineligible)</option>
-            </select>
-          </div>
-
-          <div class="overflow-x-auto border border-slate-200 rounded-xl">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead class="bg-navy-900 text-white">
-                <tr>
-                  <th class="p-3">क्र.</th>
-                  <th class="p-3">नाम / मोबाइल</th>
-                  <th class="p-3">आधार</th>
-                  <th class="p-3">जिला / विधानसभा</th>
-                  <th class="p-3">पद / कार्यालय</th>
-                  <th class="p-3">अनुभव</th>
-                  <th class="p-3">पात्रता</th>
-                  <th class="p-3">स्थिति</th>
-                  <th class="p-3 text-right no-print">कार्यवाही</th>
-                </tr>
-              </thead>
-              <tbody id="emp-rows" class="divide-y divide-slate-200"></tbody>
-            </table>
-          </div>
-        </div>
+      document.getElementById("profileDetailsBox").innerHTML = `
+        <div><b>कार्यालय:</b> ${currentUser.officeType}</div>
+        <div><b>नियुक्ति तिथि:</b> ${currentUser.joiningDate} (${currentUser.expYears} वर्ष अनुभव)</div>
+        <div><b>शिक्षा:</b> ${currentUser.education} | <b>CPCT:</b> ${currentUser.cpctStatus}</div>
+        <div><b>पात्रता स्थिति:</b> ${currentUser.eligibility}</div>
       `;
-      renderEmployeeRows();
+      showSection("dashboard");
     }
 
-    function renderEmployeeRows() {
-      const tbody = document.getElementById('emp-rows');
-      if (!tbody) return;
-      const isSuper = state.currentUser.role === 'superadmin';
-      const f = state.filters;
+    window.logoutUser = () => {
+      sessionStorage.removeItem("mpnb_session");
+      currentUser = null;
+      document.getElementById("navLoginBtn").classList.remove("hidden");
+      document.getElementById("mNavLoginBtn").classList.remove("hidden");
+      document.getElementById("navDashBtn").classList.add("hidden");
+      document.getElementById("mNavDashBtn").classList.add("hidden");
+      showSection("home");
+    };
 
-      const list = state.employees.filter(emp => {
-        if (!isSuper && emp.district !== state.currentUser.district) return false;
-        const q = (f.search || '').toUpperCase();
-        if (q && !emp.fullName.includes(q) && !emp.mobile.includes(q) && !emp.aadhaar.includes(q)) return false;
-        if (isSuper && f.district && emp.district !== f.district) return false;
-        if (f.office && emp.officeType !== f.office) return false;
-        if (f.post && emp.post !== f.post) return false;
-        const eg = getEligibility(emp);
-        if (f.eligibility === 'eligible' && !eg.eligible) return false;
-        if (f.eligibility === 'ineligible' && eg.eligible) return false;
-        return true;
-      });
+    // Profile Photo Upload (to Google Drive via Apps Script)
+    window.uploadProfilePhoto = async () => {
+      const file = document.getElementById("profilePhotoInput").files[0];
+      if (!file) return toast("कृपया फ़ोटो चुनें।", "error");
+      if (file.size > 1024 * 1024) return toast("फ़ोटो 1 MB से छोटी होनी चाहिए।", "error");
 
-      if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="9" class="p-8 text-center text-slate-500">वर्तमान में कोई कर्मचारी पंजीकृत नहीं है।</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = list.map((emp, idx) => {
-        const eg = getEligibility(emp);
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="p-3 font-bold text-slate-500">${idx + 1}</td>
-            <td class="p-3">
-              <div class="font-bold text-navy-900">${emp.fullName} ${emp.isDistrictAdmin ? '<span class="ml-1 px-1.5 py-0.5 text-[9px] bg-amber-100 text-amber-800 rounded font-extrabold">जिला एडमिन</span>' : ''}</div>
-              <div class="text-[10px] text-slate-500">${emp.mobile}</div>
-            </td>
-            <td class="p-3 font-mono text-[11px]">${emp.aadhaar}</td>
-            <td class="p-3">
-              <div class="font-semibold">${emp.district}</div>
-              <div class="text-[10px] text-slate-500">${emp.assembly}</div>
-            </td>
-            <td class="p-3">
-              <div class="font-semibold text-navy-800">${emp.post}</div>
-              <div class="text-[10px] text-slate-500">${emp.officeType}</div>
-            </td>
-            <td class="p-3 whitespace-nowrap font-semibold">${eg.exp} वर्ष</td>
-            <td class="p-3 whitespace-nowrap">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${eg.eligible ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${eg.eligible ? 'पात्र' : 'अपात्र'}</span>
-            </td>
-            <td class="p-3 whitespace-nowrap">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${emp.approvalStatus === 'Approved' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${emp.approvalStatus}</span>
-            </td>
-            <td class="p-3 text-right whitespace-nowrap space-x-1 no-print">
-              <button onclick="viewEmpDetail('${emp.id}')" class="px-2 py-1 rounded-lg bg-navy-50 hover:bg-navy-100 text-navy-800" title="देखें"><i class="fa-solid fa-eye"></i></button>
-              <button onclick="approveEmp('${emp.id}')" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700" title="अनुमोदित करें"><i class="fa-solid fa-check"></i></button>
-              ${isSuper ? `
-                <button onclick="toggleDistrictAdmin('${emp.id}')" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700" title="जिला एडमिन बनाएं/हटाएं"><i class="fa-solid fa-user-shield"></i></button>
-                <button onclick="deleteEmp('${emp.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-600" title="हटाएं"><i class="fa-solid fa-trash"></i></button>
-              ` : ''}
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function viewEmpDetail(id) {
-      const emp = state.employees.find(e => e.id === id);
-      if (!emp) return;
-      const eg = getEligibility(emp);
-      document.getElementById('detail-modal-name').textContent = emp.fullName;
-      document.getElementById('detail-modal-sub').textContent = `${emp.post} | ${emp.officeType} | ${emp.district}`;
-      document.getElementById('detail-modal-body').innerHTML = `
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-          <div class="bg-slate-50 p-3 rounded-xl"><div class="text-slate-500">आधार नंबर</div><div class="font-bold font-mono mt-0.5">${emp.aadhaar}</div></div>
-          <div class="bg-slate-50 p-3 rounded-xl"><div class="text-slate-500">मोबाइल नंबर</div><div class="font-bold mt-0.5">${emp.mobile}</div></div>
-          <div class="bg-slate-50 p-3 rounded-xl"><div class="text-slate-500">विधानसभा</div><div class="font-bold mt-0.5">${emp.assembly}</div></div>
-          <div class="bg-slate-50 p-3 rounded-xl"><div class="text-slate-500">जन्मतिथि</div><div class="font-bold mt-0.5">${emp.dob}</div></div>
-          <div class="bg-slate-50 p-3 rounded-xl"><div class="text-slate-500">नियुक्ति तिथि</div><div class="font-bold mt-0.5">${emp.joiningDate} (${eg.exp} वर्ष)</div></div>
-          <div class="bg-slate-50 p-3 rounded-xl"><div class="text-slate-500">शैक्षणिक योग्यता</div><div class="font-bold mt-0.5">${emp.education}</div></div>
-          <div class="bg-slate-50 p-3 rounded-xl"><div class="text-slate-500">CPCT</div><div class="font-bold mt-0.5">${emp.cpctStatus} ${emp.cpctScore ? '(' + emp.cpctScore + ')' : ''}</div></div>
-          <div class="bg-slate-50 p-3 rounded-xl"><div class="text-slate-500">तकनीकी योग्यता</div><div class="font-bold mt-0.5">${emp.technicalQualification || '-'}</div></div>
-          <div class="p-3 rounded-xl ${eg.eligible ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'}"><div class="opacity-75">समग्र पात्रता</div><div class="font-extrabold mt-0.5">${eg.eligible ? 'पात्र' : 'अपात्र'}</div></div>
-        </div>
-        ${emp.appointmentOrderUrl ? `
-          <div class="p-3 rounded-xl bg-navy-50 border border-navy-100 flex items-center justify-between text-xs">
-            <span class="font-bold text-navy-900"><i class="fa-solid fa-file-pdf text-rose-600 mr-1.5"></i>नियुक्ति आदेश: ${emp.appointmentOrderName || 'Appointment Order'}</span>
-            <a href="${emp.appointmentOrderUrl}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-navy-700 text-white font-bold">देखें</a>
-          </div>
-        ` : ''}
-      `;
-      document.getElementById('detail-modal-footer').innerHTML = `
-        <button onclick="closeEmpDetailModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold">बंद करें</button>
-        <button onclick="approveEmp('${emp.id}'); closeEmpDetailModal();" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">अनुमोदित करें</button>
-      `;
-      const m = document.getElementById('emp-detail-modal');
-    async function approveEmp(id) {
-      const emp = state.employees.find(e => e.id === id);
-      if (!emp) return;
-      try {
-        await window.fbUpdateEmployee(id, { approvalStatus: 'Approved' });
-        emp.approvalStatus = 'Approved';
-        showToast(`${emp.fullName} को अनुमोदित किया गया।`, 'success');
-        renderEmployeeRows();
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    }
-
-    async function toggleDistrictAdmin(id) {
-      const emp = state.employees.find(e => e.id === id);
-      if (!emp) return;
-      const nextVal = !emp.isDistrictAdmin;
-      try {
-        await window.fbUpdateEmployee(id, { isDistrictAdmin: nextVal });
-        emp.isDistrictAdmin = nextVal;
-        showToast(nextVal ? `${emp.fullName} को ${emp.district} का जिला एडमिन बनाया गया।` : `${emp.fullName} को जिला एडमिन पद से हटाया गया।`, 'info');
-        renderEmployeeRows();
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    }
-
-    function deleteEmp(id) {
-      const emp = state.employees.find(e => e.id === id);
-      if (!emp) return;
-      openAppModal({
-        title: 'रिकॉर्ड हटाएं',
-        message: `क्या आप वाकई "${emp.fullName}" का रिकॉर्ड हटाना चाहते हैं?`,
-        confirmText: 'हटाएं',
-        confirmClass: 'bg-rose-600 hover:bg-rose-700',
-        onConfirm: async () => {
-          try {
-            await window.fbDeleteEmployee(id);
-            state.employees = state.employees.filter(e => e.id !== id);
-            showToast('रिकॉर्ड हटाया गया।', 'info');
-            renderEmployeeRows();
-          } catch (err) {
-            showToast(err.message, 'error');
-          }
-        }
-      });
-    }
-
-    function exportExcel() {
-      const isSuper = state.currentUser.role === 'superadmin';
-      const scoped = isSuper ? state.employees : state.employees.filter(e => e.district === state.currentUser.district);
-      const rows = scoped.map((e, i) => {
-        const eg = getEligibility(e);
-        return {
-          'क्र.': i + 1, 'नाम': e.fullName, 'आधार': e.aadhaar, 'मोबाइल': e.mobile,
-          'जिला': e.district, 'विधानसभा': e.assembly, 'कार्यालय': e.officeType,
-          'पद': e.post, 'जन्मतिथि': e.dob, 'नियुक्ति तिथि': e.joiningDate,
-          'अनुभव (वर्ष)': eg.exp, 'शैक्षणिक योग्यता': e.education, 'CPCT': e.cpctStatus,
-          'तकनीकी योग्यता': e.technicalQualification, 'पात्रता': eg.eligible ? 'पात्र' : 'अपात्र',
-          'स्थिति': e.approvalStatus
-        };
-      });
-      const ws = XLSX.utils.json_to_sheet(rows);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Employees');
-      XLSX.writeFile(wb, `MP_Nirvachan_Bandhan_${new Date().toISOString().slice(0,10)}.xlsx`);
-      showToast('Excel रिपोर्ट डाउनलोड हो गई।', 'success');
-    }
-
-    // ==================== USER PROFILE VIEW ====================
-    function renderMyProfileView(el) {
-      const emp = state.employees.find(e => e.id === state.currentUser.empId);
-      if (!emp) { el.innerHTML = `<div class="bg-white p-6 rounded-2xl text-sm">प्रोफाइल उपलब्ध नहीं है।</div>`; return; }
-      const eg = getEligibility(emp);
-      el.innerHTML = `
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
-            <div>
-              <h3 class="font-extrabold text-lg text-navy-900">${emp.fullName}</h3>
-              <p class="text-xs text-slate-500">${emp.post} | ${emp.officeType} | ${emp.district}</p>
-            </div>
-            <span class="px-3 py-1 rounded-full text-xs font-bold ${emp.approvalStatus === 'Approved' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${emp.approvalStatus}</span>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-slate-500">आधार नंबर</div><div class="font-bold font-mono mt-0.5">${emp.aadhaar}</div></div>
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-slate-500">मोबाइल नंबर</div><div class="font-bold mt-0.5">${emp.mobile}</div></div>
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-slate-500">विधानसभा</div><div class="font-bold mt-0.5">${emp.assembly}</div></div>
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-slate-500">जन्मतिथि</div><div class="font-bold mt-0.5">${emp.dob}</div></div>
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-slate-500">नियुक्ति तिथि / अनुभव</div><div class="font-bold mt-0.5">${emp.joiningDate} (${eg.exp} वर्ष)</div></div>
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-slate-500">शैक्षणिक योग्यता</div><div class="font-bold mt-0.5">${emp.education}</div></div>
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-slate-500">CPCT</div><div class="font-bold mt-0.5">${emp.cpctStatus} ${emp.cpctScore || ''}</div></div>
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-slate-500">तकनीकी योग्यता</div><div class="font-bold mt-0.5">${emp.technicalQualification || '-'}</div></div>
-            <div class="p-3 rounded-xl border ${eg.eligible ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'}"><div class="opacity-75">समग्र पात्रता</div><div class="font-extrabold mt-0.5">${eg.eligible ? 'पात्र (ELIGIBLE)' : 'अपात्र (INELIGIBLE)'}</div></div>
-          </div>
-          <p class="text-[11px] text-slate-500"><i class="fa-solid fa-lock mr-1"></i>जिला, विधानसभा, कार्यालय प्रकार एवं पद में परिवर्तन केवल एडमिन द्वारा ही किया जा सकता है।</p>
-        </div>
-      `;
-    }
-
-    // ==================== DOCUMENTS VIEW (Role-Based Upload / List / Delete) ====================
-    async function renderDocumentsView(el) {
-      const role = state.currentUser.role;
-      const canDelete = role === 'superadmin' || role === 'district_admin';
-
-      el.innerHTML = `
-        ${role !== 'superadmin' ? `
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
-            <h3 class="font-extrabold text-base text-navy-900">नया दस्तावेज़ अपलोड करें</h3>
-            <form onsubmit="handleAdditionalDocUpload(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">फ़ाइल (50 KB से 300 KB) *</label>
-                <input id="doc-extra-file" type="file" accept=".pdf,.jpg,.jpeg,.png" required onchange="validateOrderFile(this, 'doc-extra-info')"
-                  class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
-              </div>
-              <button id="doc-upload-btn" type="submit" class="px-4 py-2.5 rounded-xl bg-navy-700 hover:bg-navy-900 text-white text-xs font-bold">
-                <i class="fa-solid fa-upload mr-1"></i> अपलोड करें
-              </button>
-            </form>
-            <p id="doc-extra-info" class="text-[11px] text-slate-500">फ़ाइल का आकार अनिवार्य रूप से <b>50 KB से 300 KB</b> के बीच होना चाहिए।</p>
-          </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">फ़ाइल (150 KB से 300 KB) *</label>
-                <input id="doc-extra-file" type="file" accept=".pdf,.jpg,.jpeg,.png" required onchange="validateOrderFile(this, 'doc-extra-info')"
-                  class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
-              </div>
-              <button id="doc-upload-btn" type="submit" class="px-4 py-2.5 rounded-xl bg-navy-700 hover:bg-navy-900 text-white text-xs font-bold">
-                <i class="fa-solid fa-upload mr-1"></i> अपलोड करें
-              </button>
-            </form>
-            <p id="doc-extra-info" class="text-[11px] text-slate-500">फ़ाइल का आकार अनिवार्य रूप से <b>150 KB से 300 KB</b> के बीच होना चाहिए।</p>
-          </div>
-        ` : ''}
-
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-extrabold text-base text-navy-900">
-              ${role === 'superadmin' ? 'सभी जिलों के दस्तावेज़' : role === 'district_admin' ? `${state.currentUser.district} जिले के दस्तावेज़` : 'मेरे अपलोड किए गए दस्तावेज़'}
-            </h3>
-            <button onclick="renderDocumentsView(document.getElementById('main-content'))" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-navy-900">
-              <i class="fa-solid fa-rotate mr-1"></i> रिफ्रेश
-            </button>
-          </div>
-          <div id="docs-list-container" class="overflow-x-auto border border-slate-200 rounded-xl">
-            <div class="p-6 text-center text-xs text-slate-500"><i class="fa-solid fa-spinner fa-spin mr-1"></i> दस्तावेज़ लोड हो रहे हैं...</div>
-          </div>
-        </div>
-      `;
-
-      let docsToShow = [];
-
-      // Fetch from Google Apps Script if URL configured
-      if (GOOGLE_DRIVE_UPLOAD_URL && GOOGLE_DRIVE_UPLOAD_URL.trim() !== '') {
+      const reader = new FileReader();
+      reader.onload = async () => {
         try {
-          const resp = await fetch(GOOGLE_DRIVE_UPLOAD_URL.trim(), {
-            method: 'POST',
+          const base64 = reader.result.split(",")[1];
+          const res = await fetch(GOOGLE_DRIVE_UPLOAD_URL, {
+            method: "POST",
             body: JSON.stringify({
-              action: 'list',
-              role: role,
-              mobile: state.currentUser.mobile || '',
-              district: state.currentUser.district || ''
-            })
-          });
-          const data = await resp.json();
-          if (data && data.status === 'success' && Array.isArray(data.files)) {
-            docsToShow = data.files;
-          }
-        } catch (err) {}
-      }
-
-      // Fallback / merge with local metadata
-      if (!docsToShow.length) {
-        docsToShow = state.documents.filter(d => {
-          if (role === 'superadmin') return true;
-          if (role === 'district_admin') return d.district === state.currentUser.district;
-          return d.ownerMobile === state.currentUser.mobile;
-        });
-      }
-
-      const container = document.getElementById('docs-list-container');
-      if (!container) return;
-
-      if (!docsToShow.length) {
-        container.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">कोई दस्तावेज़ उपलब्ध नहीं है।</div>`;
-        return;
-      }
-
-      container.innerHTML = `
-        <table class="w-full text-left border-collapse text-xs">
-          <thead class="bg-navy-900 text-white">
-            <tr>
-              <th class="p-3">क्र.</th>
-              <th class="p-3">दस्तावेज़ नाम</th>
-              <th class="p-3">प्रकार</th>
-              <th class="p-3">जिला</th>
-              <th class="p-3">मोबाइल नंबर</th>
-              <th class="p-3 text-right">कार्यवाही</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-200">
-            ${docsToShow.map((d, idx) => `
-              <tr class="hover:bg-slate-50">
-                <td class="p-3 font-bold text-slate-500">${idx + 1}</td>
-                <td class="p-3 font-semibold text-navy-900">${d.fileName || '-'}</td>
-                <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold text-[10px]">${d.docType || 'DOCUMENT'}</span></td>
-                <td class="p-3 font-semibold">${d.district || '-'}</td>
-                <td class="p-3">${d.ownerMobile || '-'}</td>
-                <td class="p-3 text-right whitespace-nowrap space-x-1">
-                  ${d.url ? `<a href="${d.url}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-navy-50 hover:bg-navy-100 text-navy-800 font-bold">देखें</a>` : `<span class="text-[10px] text-slate-400">लिंक उपलब्ध नहीं</span>`}
-                  ${canDelete ? `<button onclick="deleteDocumentItem('${d.fileId || d.id}', '${d.district || ''}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-600" title="हटाएं"><i class="fa-solid fa-trash"></i></button>` : ''}
-                </td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
-      `;
-    }
-
-    async function handleAdditionalDocUpload(e) {
-      e.preventDefault();
-      const input = document.getElementById('doc-extra-file');
-      const file = input.files && input.files[0];
-      if (!file) return;
-      const sizeKB = Math.round(file.size / 1024);
-      if (file.size < 50 * 1024 || file.size > 300 * 1024) {
-        showToast(`फ़ाइल आकार ${sizeKB} KB है। केवल 50 KB से 300 KB मान्य है।`, 'error');
-        return;
-      }
-
-      const btn = document.getElementById('doc-upload-btn');
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> अपलोड...';
-
-      try {
-        const docType = document.getElementById('doc-type-sel').value;
-        const mobile = state.currentUser.mobile;
-        const district = state.currentUser.district;
-        let fileId = 'DOC' + Date.now();
-        let url = '';
-
-        if (GOOGLE_DRIVE_UPLOAD_URL && GOOGLE_DRIVE_UPLOAD_URL.trim() !== '') {
-          const base64 = await fileToBase64(file);
-          const resp = await fetch(GOOGLE_DRIVE_UPLOAD_URL.trim(), {
-            method: 'POST',
-            body: JSON.stringify({
-              action: 'upload',
-              role: state.currentUser.role,
-              mobile,
-              district,
-              docType,
-              fileName: `${mobile}_${docType}_${file.name}`,
-              mimeType: file.type || 'application/pdf',
+              action: "upload",
+              role: "user",
+              mobile: currentUser.mobile,
+              district: currentUser.district,
+              docType: "PROFILE_PHOTO",
+              fileName: `PHOTO_${currentUser.mobile}_${file.name}`,
+              mimeType: file.type,
               base64
             })
           });
-          const res = await resp.json();
-          if (res && res.status === 'success') {
-            fileId = res.fileId || fileId;
-            url = res.url || '';
+          const data = await res.json();
+          if (data.status === "success") {
+            const viewUrl = `https://drive.google.com/uc?export=view&id=${data.fileId}`;
+            await updateDoc(doc(db, "users", currentUser.mobile), { photoUrl: viewUrl });
+            currentUser.photoUrl = viewUrl;
+            document.getElementById("profilePhotoPreview").src = viewUrl;
+            document.getElementById("idCardPhoto").src = viewUrl;
+            toast("प्रोफ़ाइल फ़ोटो अपडेट हो गई!", "success");
           } else {
-            throw new Error(res && res.message ? res.message : 'दस्तावेज़ अपलोड विफल रहा।');
+            toast("अपलोड विफल: " + data.message, "error");
           }
+        } catch (err) {
+          toast("त्रुटि: " + err.message, "error");
         }
-
-        const docObj = {
-          id: fileId,
-          fileId,
-          ownerMobile: mobile,
-          ownerName: state.currentUser.name,
-          district,
-          docType,
-          fileName: `${mobile}_${docType}_${file.name}`,
-          sizeKB,
-          url,
-          uploadedAt: new Date().toISOString()
-        };
-        await window.fbSaveDocument(docObj);
-        state.documents.unshift(docObj);
-
-        showToast('दस्तावेज़ सफलतापूर्वक अपलोड हो गया।', 'success');
-        renderDocumentsView(document.getElementById('main-content'));
-      } catch (err) {
-        showToast(err.message || 'दस्तावेज़ अपलोड में त्रुटि आई।', 'error');
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-upload mr-1"></i> अपलोड करें';
-      }
-    }
-
-    function deleteDocumentItem(fileId, district) {
-      openAppModal({
-        title: 'दस्तावेज़ हटाएं',
-        message: 'क्या आप वाकई इस दस्तावेज़ को हटाना चाहते हैं?',
-        confirmText: 'हटाएं',
-        confirmClass: 'bg-rose-600 hover:bg-rose-700',
-        onConfirm: async () => {
-          try {
-            if (GOOGLE_DRIVE_UPLOAD_URL && GOOGLE_DRIVE_UPLOAD_URL.trim() !== '') {
-              await fetch(GOOGLE_DRIVE_UPLOAD_URL.trim(), {
-                method: 'POST',
-                body: JSON.stringify({
-                  action: 'delete',
-                  role: state.currentUser.role,
-                  district: state.currentUser.district || district,
-                  fileId
-                })
-              });
-            }
-            await window.fbDeleteDocument(fileId);
-            state.documents = state.documents.filter(d => d.id !== fileId && d.fileId !== fileId);
-            showToast('दस्तावेज़ सफलतापूर्वक हटा दिया गया।', 'info');
-            renderDocumentsView(document.getElementById('main-content'));
-          } catch (err) {
-            showToast(err.message, 'error');
-          }
-        }
-      });
-    }
-    async function changeAdminPwd(e) {
-      e.preventDefault();
-      const newPwd = document.getElementById('new-admin-pwd').value;
-      try {
-        await window.fbSaveAdminPassword(newPwd);
-        state.adminPassword = newPwd;
-        document.getElementById('new-admin-pwd').value = '';
-        showToast('सुपर एडमिन पासवर्ड सफलतापूर्वक बदल दिया गया।', 'success');
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    }
-
-    async function addNotice(e) {
-      e.preventDefault();
-      const notice = {
-        id: 'N' + Date.now(),
-        date: new Date().toLocaleDateString('en-GB'),
-        title: document.getElementById('nt-title').value.trim(),
-        text: document.getElementById('nt-text').value.trim(),
-        createdAt: new Date().toISOString()
       };
-      try {
-        await window.fbSaveNotice(notice);
-        state.notices.unshift(notice);
-        renderPublicSections();
-        renderAdminSettingsView(document.getElementById('main-content'));
-        showToast('नई सूचना जोड़ी गई।', 'success');
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    }
+      reader.readAsDataURL(file);
+    };
 
-    async function removeNotice(id) {
-      try {
-        await window.fbDeleteNotice(id);
-        state.notices = state.notices.filter(n => n.id !== id);
-        renderPublicSections();
-        renderAdminSettingsView(document.getElementById('main-content'));
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    }
-
-    async function addCustomLink(e) {
+    // Document Upload (Max 1 MB)
+    window.handleDocUpload = async (e) => {
       e.preventDefault();
-      const newLinks = [...state.links, {
-        id: 'L' + Date.now(),
-        title: document.getElementById('lk-title').value.trim(),
-        url: document.getElementById('lk-url').value.trim()
-      }];
-      try {
-        await window.fbSaveLinks(newLinks);
-        state.links = newLinks;
-        renderPublicSections();
-        renderAdminSettingsView(document.getElementById('main-content'));
-        showToast('नया लिंक जोड़ा गया।', 'success');
-      } catch (err) {
-        showToast(err.message, 'error');
+      const title = document.getElementById("docTitle").value.trim().toUpperCase();
+      const file = document.getElementById("docFile").files[0];
+      if (!file) return;
+      if (file.size > 1024 * 1024) {
+        toast("फ़ाइल का आकार अधिकतम 1 MB होना चाहिए!", "error");
+        return;
       }
-    }
 
-    async function removeCustomLink(id) {
-      const newLinks = state.links.filter(l => l.id !== id);
-      try {
-        await window.fbSaveLinks(newLinks);
-        state.links = newLinks;
-        renderPublicSections();
-        renderAdminSettingsView(document.getElementById('main-content'));
-      } catch (err) {
-        showToast(err.message, 'error');
+      const btn = document.getElementById("btnDocUpload");
+      btn.disabled = true; btn.textContent = "अपलोड हो रहा है...";
+
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const base64 = reader.result.split(",")[1];
+          const res = await fetch(GOOGLE_DRIVE_UPLOAD_URL, {
+            method: "POST",
+            body: JSON.stringify({
+              action: "upload",
+              role: "user",
+              mobile: currentUser.mobile,
+              district: currentUser.district,
+              docType: title,
+              fileName: `${currentUser.mobile}_${title}_${file.name}`,
+              mimeType: file.type,
+              base64
+            })
+          });
+          const data = await res.json();
+          if (data.status === "success") {
+            await addDoc(collection(db, "documents"), {
+              mobile: currentUser.mobile,
+              fullName: currentUser.fullName,
+              district: currentUser.district,
+              title,
+              fileId: data.fileId,
+              url: data.url,
+              uploadedAt: new Date().toLocaleString("hi-IN")
+            });
+            toast("दस्तावेज़ सफलतापूर्वक अपलोड हो गया!", "success");
+            document.getElementById("docTitle").value = "";
+            document.getElementById("docFile").value = "";
+            loadMyDocs();
+          } else {
+            toast("अपलोड त्रुटि: " + data.message, "error");
+          }
+        } catch (err) {
+          toast("नेटवर्क त्रुटि: " + err.message, "error");
+        } finally {
+          btn.disabled = false; btn.textContent = "अपलोड करें";
+        }
+      };
+      reader.readAsDataURL(file);
+    };
+
+    async function loadMyDocs() {
+      const box = document.getElementById("myDocsList");
+      box.innerHTML = "लोड हो रहा है...";
+      const q = query(collection(db, "documents"), where("mobile", "==", currentUser.mobile));
+      const snap = await getDocs(q);
+      if (snap.empty) {
+        box.innerHTML = "अभी कोई दस्तावेज़ अपलोड नहीं किया गया है।";
+        return;
       }
-    }
-
-    // ==================== SUPER ADMIN SETTINGS ====================
-    function renderAdminSettingsView(el) {
-      el.innerHTML = `
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3 lg:col-span-2">
-            <h3 class="font-extrabold text-base text-navy-900">सुपर एडमिन पासवर्ड बदलें</h3>
-            <form onsubmit="changeAdminPwd(event)" class="flex flex-wrap gap-2.5">
-              <input id="new-admin-pwd" type="password" required minlength="4" placeholder="नया पासवर्ड दर्ज करें"
-                class="flex-1 min-w-[200px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-amber-500" />
-              <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy-700 hover:bg-navy-900 text-white text-xs font-bold">पासवर्ड अपडेट करें</button>
-            </form>
+      const rows = [];
+      snap.forEach(d => rows.push(d.data()));
+      box.innerHTML = rows.map(r => `
+        <div class="flex items-center justify-between p-3 rounded-xl border bg-slate-50">
+          <div>
+            <div class="font-bold text-indigo-950">${r.title}</div>
+            <div class="text-xs text-slate-500">${r.uploadedAt || ""}</div>
           </div>
-
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-            <h3 class="font-extrabold text-base text-navy-900">मुख्य पेज सूचनाएँ जोड़ें / हटाएं</h3>
-            <form onsubmit="addNotice(event)" class="space-y-2.5">
-              <input id="nt-title" type="text" required placeholder="सूचना शीर्षक" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none" />
-              <textarea id="nt-text" rows="2" required placeholder="सूचना का विवरण" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none"></textarea>
-              <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold">सूचना जोड़ें</button>
-            </form>
-            <div class="space-y-2 max-h-60 overflow-y-auto">
-              ${state.notices.map(n => `
-                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2 text-xs">
-                  <div><div class="font-bold">${n.title}</div><div class="text-slate-500 text-[11px]">${n.text}</div></div>
-                  <button onclick="removeNotice('${n.id}')" class="text-rose-600 hover:bg-rose-50 p-1.5 rounded-lg"><i class="fa-solid fa-trash"></i></button>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-            <h3 class="font-extrabold text-base text-navy-900">नए लिंक / पेज जोड़ें</h3>
-            <form onsubmit="addCustomLink(event)" class="space-y-2.5">
-              <input id="lk-title" type="text" required placeholder="लिंक का नाम" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none" />
-              <input id="lk-url" type="url" required placeholder="https://example.com" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none" />
-              <button type="submit" class="px-4 py-2 rounded-xl bg-navy-700 text-white text-xs font-bold">लिंक जोड़ें</button>
-            </form>
-            <div class="space-y-2 max-h-60 overflow-y-auto">
-              ${state.links.map(l => `
-                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs">
-                  <div class="truncate"><div class="font-bold truncate">${l.title}</div><div class="text-slate-500 text-[10px] truncate">${l.url}</div></div>
-                  <button onclick="removeCustomLink('${l.id}')" class="text-rose-600 hover:bg-rose-50 p-1.5 rounded-lg shrink-0"><i class="fa-solid fa-trash"></i></button>
-                </div>
-              `).join('')}
-            </div>
-          </div>
+          <a href="${r.url}" target="_blank" class="text-xs font-bold bg-indigo-900 text-white px-3 py-1.5 rounded-lg">देखें</a>
         </div>
-      `;
+      `).join("");
     }
 
-    function changeAdminPwd(e) {
+    // Donations
+    window.handleDonation = async (e) => {
       e.preventDefault();
-      state.adminPassword = document.getElementById('new-admin-pwd').value;
-      persistState();
-      if (window.syncSaveSettings) window.syncSaveSettings();
-      document.getElementById('new-admin-pwd').value = '';
-      showToast('सुपर एडमिन पासवर्ड सफलतापूर्वक बदल दिया गया।', 'success');
-    }
+      try {
+        await addDoc(collection(db, "donations"), {
+          mobile: currentUser.mobile,
+          fullName: currentUser.fullName,
+          district: currentUser.district,
+          amount: Number(document.getElementById("donAmount").value),
+          mode: document.getElementById("donMode").value,
+          ref: document.getElementById("donRef").value.trim(),
+          date: new Date().toLocaleDateString("hi-IN"),
+          createdAt: new Date().toISOString()
+        });
+        toast("डोनेशन विवरण सेव हो गया! धन्यवाद।", "success");
+        e.target.reset();
+        loadMyDonations();
+      } catch (err) {
+        toast("त्रुटि: " + err.message, "error");
+      }
+    };
 
-    function addNotice(e) {
-      e.preventDefault();
-      state.notices.unshift({
-        id: 'N' + Date.now(),
-        date: new Date().toLocaleDateString('en-GB'),
-        title: document.getElementById('nt-title').value.trim(),
-        text: document.getElementById('nt-text').value.trim()
+    async function loadMyDonations() {
+      const box = document.getElementById("myDonationList");
+      box.innerHTML = "लोड हो रहा है...";
+      const q = query(collection(db, "donations"), where("mobile", "==", currentUser.mobile));
+      const snap = await getDocs(q);
+      if (snap.empty) {
+        box.innerHTML = "अभी कोई डोनेशन रिकॉर्ड उपलब्ध नहीं है।";
+        return;
+      }
+      let total = 0;
+      const rows = [];
+      snap.forEach(d => {
+        const x = d.data();
+        total += Number(x.amount || 0);
+        rows.push(x);
       });
-      persistState();
-      if (window.syncSaveSettings) window.syncSaveSettings();
-      renderPublicSections();
-      renderAdminSettingsView(document.getElementById('main-content'));
-      showToast('नई सूचना जोड़ी गई।', 'success');
-    }
-
-    function removeNotice(id) {
-      state.notices = state.notices.filter(n => n.id !== id);
-      persistState();
-      if (window.syncSaveSettings) window.syncSaveSettings();
-      renderPublicSections();
-      renderAdminSettingsView(document.getElementById('main-content'));
-    }
-
-    function addCustomLink(e) {
-      e.preventDefault();
-      state.links.push({
-        id: 'L' + Date.now(),
-        title: document.getElementById('lk-title').value.trim(),
-        url: document.getElementById('lk-url').value.trim()
-      });
-      persistState();
-      if (window.syncSaveSettings) window.syncSaveSettings();
-      renderPublicSections();
-      renderAdminSettingsView(document.getElementById('main-content'));
-      showToast('नया लिंक जोड़ा गया।', 'success');
-    }
-
-    function removeCustomLink(id) {
-      state.links = state.links.filter(l => l.id !== id);
-      persistState();
-      if (window.syncSaveSettings) window.syncSaveSettings();
-      renderPublicSections();
-      renderAdminSettingsView(document.getElementById('main-content'));
+      box.innerHTML = `<div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl font-bold text-emerald-800 mb-3">कुल सहयोग राशि: ₹${total}</div>` +
+        rows.map(r => `
+          <div class="p-3 rounded-xl border bg-slate-50 flex justify-between items-center">
+            <div>
+              <div class="font-bold text-indigo-950">₹${r.amount} (${r.mode})</div>
+              <div class="text-xs text-slate-500">${r.date} | Ref: ${r.ref}</div>
+            </div>
+          </div>
+        `).join("");
     }
 
     // Boot
-    populateDistrictSelect();
-    updateRegSrNo();
-    renderPublicSections();
+    loadPublicContent();
   </script>
 </body>
 </html>
