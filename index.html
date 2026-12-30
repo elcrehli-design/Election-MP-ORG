@@ -1423,51 +1423,82 @@
       `).join("");
     }
 
-    window.handleDonation = async (e) => {
-      e.preventDefault();
-      const ssFile = document.getElementById("donScreenshot").files[0];
-      if (!ssFile || ssFile.size > MAX_FILE_BYTES) return toast("Screenshot must be 1.5 MB or less.", "error");
-      const btn = document.getElementById("btnDonation");
-      btn.disabled = true; btn.textContent = "Saving...";
-      try {
-        const base64 = await new Promise((res, rej) => {
-          const r = new FileReader();
-          r.onload = () => res(r.result.split(",")[1]);
-          r.onerror = rej;
-          r.readAsDataURL(ssFile);
-        });
-        const gRes = await fetch(FILE_SERVICE_URL, {
-          method: "POST",
-          body: JSON.stringify({
-            action: "upload", role: "user", mobile: currentUser.mobile,
-            district: currentUser.district, docType: "PAYMENT_SCREENSHOT",
-            fileName: `PAY_${currentUser.mobile}_${Date.now()}_${ssFile.name}`,
-            mimeType: ssFile.type, base64
-          })
-        });
-        const gData = await gRes.json();
-        if (gData.status !== "success") return toast("Upload failed.", "error");
+   window.handleDonation = async (e) => {
+  e.preventDefault();
+  const utrRef = document.getElementById("donRef").value.trim().toUpperCase().replace(/\s+/g, "");
+  const ssFile = document.getElementById("donScreenshot").files[0];
 
-        await addDoc(collection(db, "donations"), {
-          mobile: currentUser.mobile, fullName: currentUser.fullName,
-          district: currentUser.district, amount: Number(document.getElementById("donAmount").value),
-          mode: document.getElementById("donMode").value,
-          ref: document.getElementById("donRef").value.trim().toUpperCase(),
-          screenshotUrl: gData.url, screenshotFileId: gData.fileId,
-          status: "PENDING", date: new Date().toLocaleDateString("hi-IN"),
-          createdAt: new Date().toISOString()
-        });
-        localStorage.removeItem("mpnb_don_" + currentUser.mobile);
-        toast("Payment details saved! Verification pending.", "success");
-        e.target.reset();
-        loadMyDonations();
-      } catch {
-        toast("Unable to save payment details.", "error");
-      } finally {
-        btn.disabled = false; btn.textContent = "Submit Payment Details";
-      }
-    };
+  if (!utrRef || utrRef.length < 6) {
+    return toast("कृपया सही UTR / ट्रांज़ैक्शन नंबर दर्ज करें।", "error");
+  }
+  if (!ssFile || ssFile.size > MAX_FILE_BYTES) {
+    return toast("स्क्रीनशॉट 1.5 MB या उससे कम होना चाहिए।", "error");
+  }
 
+  const btn = document.getElementById("btnDonation");
+  btn.disabled = true;
+  btn.textContent = "जाँच हो रही है...";
+
+  try {
+    // 1. पहले चेक करें कि यह UTR नंबर पहले से सेव तो नहीं है
+    const dupSnap = await getDocs(query(collection(db, "donations"), where("ref", "==", utrRef)));
+    if (!dupSnap.empty) {
+      toast("यह UTR नंबर पहले ही सबमिट किया जा चुका है!", "error");
+      return;
+    }
+
+    // 2. यदि UTR नया है, तभी स्क्रीनशॉट अपलोड करें
+    btn.textContent = "सेव हो रहा है...";
+    const base64 = await new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result.split(",")[1]);
+      r.onerror = rej;
+      r.readAsDataURL(ssFile);
+    });
+
+    const gRes = await fetch(FILE_SERVICE_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "upload",
+        role: "user",
+        mobile: currentUser.mobile,
+        district: currentUser.district,
+        docType: "PAYMENT_SCREENSHOT",
+        fileName: `PAY_${currentUser.mobile}_${Date.now()}_${ssFile.name}`,
+        mimeType: ssFile.type,
+        base64
+      })
+    });
+    const gData = await gRes.json();
+    if (gData.status !== "success") return toast("अपलोड विफल रहा।", "error");
+
+    // 3. डोनेशन रिकॉर्ड सेव करें
+    await addDoc(collection(db, "donations"), {
+      mobile: currentUser.mobile,
+      fullName: currentUser.fullName,
+      district: currentUser.district,
+      amount: Number(document.getElementById("donAmount").value),
+      mode: document.getElementById("donMode").value,
+      ref: utrRef,
+      screenshotUrl: gData.url,
+      screenshotFileId: gData.fileId,
+      status: "PENDING",
+      date: new Date().toLocaleDateString("hi-IN"),
+      createdAt: new Date().toISOString()
+    });
+
+    localStorage.removeItem("mpnb_don_" + currentUser.mobile);
+    toast("पेमेंट विवरण सेव हो गया! सत्यापन लंबित है।", "success");
+    e.target.reset();
+    loadMyDonations();
+  } catch {
+    toast("पेमेंट विवरण सेव नहीं हो सका।", "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Submit Payment Details";
+  }
+};
+  
     async function loadMyDonations() {
       const box = document.getElementById("myDonationList");
       const cacheKey = "mpnb_don_" + currentUser.mobile;
