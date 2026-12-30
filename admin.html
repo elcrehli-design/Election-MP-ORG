@@ -65,18 +65,19 @@
     <!-- Navigation Tabs -->
     <div class="flex flex-wrap gap-2 no-print">
       <button onclick="switchTab('summary')" id="t-summary" class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-gradient-to-r from-indigo-900 to-emerald-800 text-white shadow">📊 समरी व रिपोर्ट्स</button>
+      <button onclick="switchTab('districtDetail')" id="t-districtDetail" class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-white border hover:bg-slate-50">🗺 जिलावार विस्तृत विवरण</button>
+      <button onclick="switchTab('districtAdmins')" id="t-districtAdmins" class="hidden px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-white border hover:bg-slate-50">🛡 जिला एडमिन सूची (<span id="distAdminBadge">0</span>)</button>
       <button onclick="switchTab('approvals')" id="t-approvals" class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-white border hover:bg-slate-50">✅ स्वीकृति कतार (<span id="pendingBadge">0</span>)</button>
       <button onclick="switchTab('users')" id="t-users" class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-white border hover:bg-slate-50">👥 सभी कर्मचारी</button>
       <button onclick="switchTab('docs')" id="t-docs" class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-white border hover:bg-slate-50">📁 दस्तावेज़</button>
       <button onclick="switchTab('notices')" id="t-notices" class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-white border hover:bg-slate-50">📢 सूचनाएँ भेजें</button>
       <button onclick="switchTab('gallery')" id="t-gallery" class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-white border hover:bg-slate-50">🖼 गैलरी</button>
       <button onclick="switchTab('donations')" id="t-donations" class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-white border hover:bg-slate-50">💰 डोनेशन</button>
-      <button onclick="switchTab('settings')" id="t-settings" class="hidden px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-white border hover:bg-slate-50">⚙ सेटिंग्स</button>
+      <button onclick="switchTab('settings')" id="t-settings" class="hidden px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-white border hover:bg-slate-50">⚙ पासवर्ड सेटिंग्स</button>
     </div>
 
     <!-- 1. SUMMARY & ANALYTICS TAB -->
     <section id="tab-summary" class="space-y-6">
-      <!-- Clickable KPI Cards -->
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <div onclick="filterAndShowUsers('ALL','सभी कर्मचारी')" class="cursor-pointer bg-gradient-to-br from-slate-900 to-indigo-900 text-white p-4 rounded-2xl shadow hover:scale-[1.02] transition">
           <div class="text-[11px] text-indigo-200 font-semibold">कुल कर्मचारी</div>
@@ -104,7 +105,6 @@
         </div>
       </div>
 
-      <!-- Summary Category Selector -->
       <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-4 print-card">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h2 class="font-extrabold text-lg text-slate-900">श्रेणीवार संख्यात्मक समरी (क्लिक करें और तुरंत सूची देखें)</h2>
@@ -140,7 +140,84 @@
       </div>
     </section>
 
-    <!-- 2. SEPARATE APPROVAL QUEUE TAB -->
+    <!-- 2. DISTRICT-WISE FULL DETAILED REPORT TAB (ALL FORM COLUMNS + COUNTS) -->
+    <section id="tab-districtDetail" class="hidden space-y-5 print-card">
+      <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-extrabold text-lg text-slate-900">प्रत्येक जिले का विस्तृत विवरण एवं संख्या (सभी फ़ॉर्म कॉलम सहित)</h2>
+            <p class="text-xs text-slate-500">जिला चुनें और उस जिले के सभी कर्मचारियों की पूरी जानकारी व संख्या देखें।</p>
+          </div>
+          <div class="flex flex-wrap gap-2 no-print">
+            <select id="districtDetailSelect" onchange="renderDistrictDetail()" class="border rounded-xl px-3 py-2 text-xs font-bold bg-white"></select>
+            <button onclick="exportDistrictDetailCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl">⬇ जिला Excel/CSV</button>
+            <button onclick="window.print()" class="bg-indigo-900 hover:bg-indigo-800 text-white text-xs font-bold px-3 py-2 rounded-xl">🖨 प्रिंट</button>
+          </div>
+        </div>
+
+        <!-- District Summary Cards -->
+        <div id="districtStatsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+
+        <!-- Full Columns Table -->
+        <div class="overflow-x-auto border rounded-2xl">
+          <table class="w-full text-[11px] text-left border-collapse whitespace-nowrap">
+            <thead>
+              <tr class="bg-slate-900 text-white">
+                <th class="p-2.5">क्र.</th>
+                <th class="p-2.5">पूरा नाम</th>
+                <th class="p-2.5">मोबाइल</th>
+                <th class="p-2.5">जन्मतिथि</th>
+                <th class="p-2.5">जिला</th>
+                <th class="p-2.5">विधानसभा</th>
+                <th class="p-2.5">कार्यालय</th>
+                <th class="p-2.5">पद</th>
+                <th class="p-2.5">नियुक्ति तिथि</th>
+                <th class="p-2.5">अनुभव (वर्ष)</th>
+                <th class="p-2.5">शिक्षा</th>
+                <th class="p-2.5">तकनीकी योग्यता</th>
+                <th class="p-2.5">CPCT</th>
+                <th class="p-2.5">CPCT स्कोर</th>
+                <th class="p-2.5">CPCT तिथि</th>
+                <th class="p-2.5">पात्रता</th>
+                <th class="p-2.5">स्थिति</th>
+                <th class="p-2.5">रोल</th>
+              </tr>
+            </thead>
+            <tbody id="districtDetailTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SUPER ADMIN ONLY: DISTRICT ADMINS LIST -->
+    <section id="tab-districtAdmins" class="hidden bg-white rounded-3xl border shadow-sm p-5 space-y-4 print-card">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-extrabold text-lg text-slate-900">जिला एडमिन की अलग सूची (District Admins)</h2>
+          <p class="text-xs text-slate-500">यहाँ केवल नियुक्त जिला एडमिन दिखाई देते हैं। सुपर एडमिन इन्हें यहाँ से हटा भी सकता है।</p>
+        </div>
+        <button onclick="exportUsersCSV(getDistrictAdmins(), 'district_admins.csv')" class="no-print bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl">⬇ CSV डाउनलोड</button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-indigo-950 text-white">
+              <th class="p-3">क्र.</th>
+              <th class="p-3">जिला</th>
+              <th class="p-3">नाम</th>
+              <th class="p-3">मोबाइल</th>
+              <th class="p-3">विधानसभा</th>
+              <th class="p-3">पद</th>
+              <th class="p-3">स्थिति</th>
+              <th class="p-3 no-print">एक्शन</th>
+            </tr>
+          </thead>
+          <tbody id="districtAdminsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. SEPARATE APPROVAL QUEUE TAB -->
     <section id="tab-approvals" class="hidden bg-white rounded-3xl border shadow-sm p-5 space-y-4 print-card">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -152,7 +229,7 @@
       <div id="approvalsList" class="space-y-3"></div>
     </section>
 
-    <!-- 3. ALL USERS TABLE -->
+    <!-- 5. ALL USERS TABLE -->
     <section id="tab-users" class="hidden bg-white rounded-3xl border shadow-sm p-5 space-y-4 print-card">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -185,7 +262,7 @@
       </div>
     </section>
 
-    <!-- 4. DOCUMENTS TAB -->
+    <!-- 6. DOCUMENTS TAB -->
     <section id="tab-docs" class="hidden bg-white rounded-3xl border shadow-sm p-5 space-y-4 print-card">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 class="font-extrabold text-lg text-slate-900">कर्मचारी दस्तावेज़ प्रबंधन</h2>
@@ -194,7 +271,7 @@
       <div id="adminDocsList" class="space-y-2 text-sm">लोड हो रहा है...</div>
     </section>
 
-    <!-- 5. NOTICES TAB -->
+    <!-- 7. NOTICES TAB -->
     <section id="tab-notices" class="hidden space-y-5">
       <div class="bg-white rounded-3xl border shadow-sm p-5">
         <h2 class="font-extrabold text-lg text-slate-900 mb-3">पोर्टल पर नई सूचना / संगठन की आवाज़ भेजें</h2>
@@ -208,7 +285,7 @@
       <div id="adminNoticesList" class="space-y-3"></div>
     </section>
 
-    <!-- 6. GALLERY TAB -->
+    <!-- 8. GALLERY TAB -->
     <section id="tab-gallery" class="hidden space-y-5">
       <div class="bg-white rounded-3xl border shadow-sm p-5">
         <h2 class="font-extrabold text-lg text-slate-900 mb-3">होमपेज गैलरी के लिए फ़ोटो अपलोड करें</h2>
@@ -221,21 +298,44 @@
       <div id="adminGalleryList" class="grid sm:grid-cols-2 md:grid-cols-4 gap-4"></div>
     </section>
 
-    <!-- 7. DONATIONS TAB -->
+    <!-- 9. DONATIONS TAB (COLOR-CODED BY STATUS) -->
     <section id="tab-donations" class="hidden bg-white rounded-3xl border shadow-sm p-5 space-y-4 print-card">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <h2 class="font-extrabold text-lg text-slate-900">डोनेशन रिकॉर्ड एवं सत्यापन</h2>
+        <div>
+          <h2 class="font-extrabold text-lg text-slate-900">डोनेशन रिकॉर्ड एवं सत्यापन</h2>
+          <p class="text-xs text-slate-500">हर भुगतान स्थिति अलग रंग में दिखाई देती है: <span class="text-emerald-700 font-bold">हरा = Verified</span>, <span class="text-amber-700 font-bold">पीला = Pending</span>, <span class="text-rose-700 font-bold">लाल = Rejected</span></p>
+        </div>
         <button onclick="exportDonationsCSV()" class="no-print bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl">⬇ CSV डाउनलोड</button>
       </div>
-      <div id="adminDonationsList" class="space-y-2 text-sm">लोड हो रहा है...</div>
+      <div class="flex flex-wrap gap-2 no-print">
+        <button onclick="setDonationFilter('ALL')" id="df-ALL" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white">सभी</button>
+        <button onclick="setDonationFilter('PENDING')" id="df-PENDING" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">⏳ Pending</button>
+        <button onclick="setDonationFilter('VERIFIED')" id="df-VERIFIED" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">✓ Verified</button>
+        <button onclick="setDonationFilter('REJECTED')" id="df-REJECTED" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300">✕ Rejected</button>
+      </div>
+      <div id="adminDonationsList" class="space-y-2.5 text-sm">लोड हो रहा है...</div>
     </section>
 
-    <!-- 8. SUPER ADMIN SETTINGS -->
+    <!-- 10. SUPER ADMIN ONLY: PASSWORD SETTINGS (OLD PASSWORD REQUIRED) -->
     <section id="tab-settings" class="hidden bg-white rounded-3xl border shadow-sm p-6 max-w-md space-y-4">
-      <h2 class="font-extrabold text-lg text-slate-900">सुपर एडमिन पासवर्ड बदलें</h2>
+      <div>
+        <h2 class="font-extrabold text-lg text-slate-900">सुपर एडमिन पासवर्ड बदलें</h2>
+        <p class="text-xs text-slate-500 mt-1">यह सुविधा केवल सुपर एडमिन के लिए है। पासवर्ड बदलने के लिए पुराना पासवर्ड अनिवार्य है।</p>
+      </div>
       <form onsubmit="changeSuperAdminPass(event)" class="space-y-3">
-        <input id="newAdminPass" type="password" required minlength="6" placeholder="नया पासवर्ड दर्ज करें" class="w-full border rounded-xl px-3 py-2.5 text-sm" />
-        <button type="submit" class="bg-amber-500 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow">पासवर्ड अपडेट करें</button>
+        <div>
+          <label class="block text-xs font-bold mb-1">पुराना पासवर्ड *</label>
+          <input id="oldAdminPass" type="password" required placeholder="वर्तमान (पुराना) पासवर्ड दर्ज करें" class="w-full border rounded-xl px-3 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">नया पासवर्ड (कम से कम 6 अक्षर) *</label>
+          <input id="newAdminPass" type="password" required minlength="6" placeholder="नया पासवर्ड दर्ज करें" class="w-full border rounded-xl px-3 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">नया पासवर्ड दोबारा लिखें *</label>
+          <input id="confirmAdminPass" type="password" required minlength="6" placeholder="नया पासवर्ड कन्फ़र्म करें" class="w-full border rounded-xl px-3 py-2.5 text-sm" />
+        </div>
+        <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow">पासवर्ड अपडेट करें</button>
       </form>
     </section>
 
@@ -247,7 +347,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getFirestore, collection, doc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBdWOtmDT3KC3yuJ2bRdbsMjxbZLTacpM4",
@@ -271,8 +371,12 @@
 
     const isSuper = session.role === "superadmin";
     document.getElementById("adminInfo").textContent = `${session.name || session.fullName} | ${isSuper ? "सुपर एडमिन (सभी जिले)" : "जिला एडमिन (" + session.district + ")"}`;
-    if (isSuper) document.getElementById("t-settings").classList.remove("hidden");
-    else document.getElementById("sc-district").classList.add("hidden");
+    if (isSuper) {
+      document.getElementById("t-settings").classList.remove("hidden");
+      document.getElementById("t-districtAdmins").classList.remove("hidden");
+    } else {
+      document.getElementById("sc-district").classList.add("hidden");
+    }
 
     let allUsers = [];
     let currentFilteredUsers = [];
@@ -282,7 +386,8 @@
     let currentSummaryRows = [];
     let allDocsCache = [];
     let allDonationsCache = [];
-    let modalUserMobile = null;
+    let currentDonationFilter = "ALL";
+    let currentDistrictDetailRows = [];
 
     window.toast = (msg, ok = true) => {
       const el = document.getElementById("toast");
@@ -305,13 +410,19 @@
     };
 
     window.switchTab = (tab) => {
-      ["summary", "approvals", "users", "docs", "notices", "gallery", "donations", "settings"].forEach(t => {
+      if ((tab === "settings" || tab === "districtAdmins") && !isSuper) {
+        toast("यह सेक्शन केवल सुपर एडमिन के लिए है।", false);
+        return;
+      }
+      ["summary", "districtDetail", "districtAdmins", "approvals", "users", "docs", "notices", "gallery", "donations", "settings"].forEach(t => {
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
         const btn = document.getElementById("t-" + t);
         if (btn) btn.className = t === tab
           ? "px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-gradient-to-r from-indigo-900 to-emerald-800 text-white shadow"
           : "px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-white border hover:bg-slate-50";
       });
+      if (tab === "districtDetail") renderDistrictDetail();
+      if (tab === "districtAdmins") renderDistrictAdmins();
       if (tab === "approvals") renderApprovals();
       if (tab === "users") renderUsers();
       if (tab === "docs") loadDocs();
@@ -322,6 +433,10 @@
 
     function getPendingUsers() {
       return allUsers.filter(u => (u.status || "PENDING") === "PENDING");
+    }
+
+    function getDistrictAdmins() {
+      return allUsers.filter(u => u.role === "district_admin");
     }
 
     function expBucket(exp) {
@@ -355,14 +470,107 @@
       document.getElementById("kpiApproved").textContent = allUsers.filter(u => u.status === "APPROVED").length;
       document.getElementById("kpiPending").textContent = getPendingUsers().length;
       document.getElementById("pendingBadge").textContent = getPendingUsers().length;
+      document.getElementById("distAdminBadge").textContent = getDistrictAdmins().length;
       document.getElementById("kpiEligible").textContent = allUsers.filter(u => u.eligibility === "ELIGIBLE").length;
       document.getElementById("kpiCpct").textContent = allUsers.filter(u => u.cpctStatus === "YES").length;
       document.getElementById("kpiDonTotal").textContent = "₹" + donTotal;
 
+      // Populate district dropdown for District Detail Report
+      const sel = document.getElementById("districtDetailSelect");
+      const prevVal = sel.value;
+      const distList = [...new Set(allUsers.map(u => u.district).filter(Boolean))].sort();
+      sel.innerHTML = (isSuper ? `<option value="ALL">सभी जिले (ALL)</option>` : "") +
+        distList.map(d => `<option value="${d}">${d}</option>`).join("");
+      if (prevVal && (prevVal === "ALL" || distList.includes(prevVal))) sel.value = prevVal;
+
       renderSummary(currentSummaryKey);
+      renderDistrictDetail();
+      if (isSuper) renderDistrictAdmins();
       renderApprovals();
       renderUsers();
     }
+
+    // District-wise Full Detail Report (All Form Columns + Counts)
+    window.renderDistrictDetail = () => {
+      const selDist = document.getElementById("districtDetailSelect").value || (isSuper ? "ALL" : session.district);
+      currentDistrictDetailRows = selDist === "ALL"
+        ? [...allUsers]
+        : allUsers.filter(u => u.district === selDist);
+
+      const total = currentDistrictDetailRows.length;
+      const approved = currentDistrictDetailRows.filter(u => u.status === "APPROVED").length;
+      const pending = currentDistrictDetailRows.filter(u => (u.status || "PENDING") === "PENDING").length;
+      const eligible = currentDistrictDetailRows.filter(u => u.eligibility === "ELIGIBLE").length;
+      const cpctYes = currentDistrictDetailRows.filter(u => u.cpctStatus === "YES").length;
+      const deoCount = currentDistrictDetailRows.filter(u => u.post === "DATA ENTRY OPERATOR").length;
+
+      document.getElementById("districtStatsGrid").innerHTML = `
+        <div class="bg-slate-900 text-white p-3 rounded-2xl"><div class="text-[10px] text-slate-300">कुल संख्या</div><div class="text-xl font-extrabold">${total}</div></div>
+        <div class="bg-emerald-600 text-white p-3 rounded-2xl"><div class="text-[10px] text-emerald-100">Approved</div><div class="text-xl font-extrabold">${approved}</div></div>
+        <div class="bg-amber-500 text-white p-3 rounded-2xl"><div class="text-[10px] text-amber-100">Pending</div><div class="text-xl font-extrabold">${pending}</div></div>
+        <div class="bg-blue-600 text-white p-3 rounded-2xl"><div class="text-[10px] text-blue-100">Eligible</div><div class="text-xl font-extrabold">${eligible}</div></div>
+        <div class="bg-purple-600 text-white p-3 rounded-2xl"><div class="text-[10px] text-purple-100">CPCT उत्तीर्ण</div><div class="text-xl font-extrabold">${cpctYes}</div></div>
+        <div class="bg-teal-600 text-white p-3 rounded-2xl"><div class="text-[10px] text-teal-100">DEO संख्या</div><div class="text-xl font-extrabold">${deoCount}</div></div>
+      `;
+
+      const tb = document.getElementById("districtDetailTbody");
+      if (currentDistrictDetailRows.length === 0) {
+        tb.innerHTML = `<tr><td colspan="18" class="p-4 text-center text-slate-500">इस जिले में कोई कर्मचारी रिकॉर्ड उपलब्ध नहीं है।</td></tr>`;
+        return;
+      }
+      tb.innerHTML = currentDistrictDetailRows.map((u, i) => `
+        <tr class="border-b hover:bg-slate-50">
+          <td class="p-2.5">${i + 1}</td>
+          <td class="p-2.5 font-bold">${u.fullName || "-"}</td>
+          <td class="p-2.5">${u.mobile || "-"}</td>
+          <td class="p-2.5">${u.dob || "-"}</td>
+          <td class="p-2.5 font-semibold">${u.district || "-"}</td>
+          <td class="p-2.5">${u.assembly || "-"}</td>
+          <td class="p-2.5">${u.officeType || "-"}</td>
+          <td class="p-2.5">${u.post || "-"}</td>
+          <td class="p-2.5">${u.joiningDate || "-"}</td>
+          <td class="p-2.5">${u.expYears || "0"}</td>
+          <td class="p-2.5">${u.education || "-"}</td>
+          <td class="p-2.5">${u.technicalQualification || "-"}</td>
+          <td class="p-2.5">${u.cpctStatus || "NA"}</td>
+          <td class="p-2.5">${u.cpctScore || "NA"}</td>
+          <td class="p-2.5">${u.cpctDate || "NA"}</td>
+          <td class="p-2.5 font-bold ${u.eligibility==='ELIGIBLE'?'text-emerald-700':'text-rose-600'}">${u.eligibility || "-"}</td>
+          <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.status==='APPROVED'?'bg-emerald-100 text-emerald-800':u.status==='REJECTED'?'bg-rose-100 text-rose-800':'bg-amber-100 text-amber-800'}">${u.status || "PENDING"}</span></td>
+          <td class="p-2.5 font-semibold">${u.role || "user"}</td>
+        </tr>
+      `).join("");
+    };
+
+    // Super Admin Only: Separate District Admins List
+    function renderDistrictAdmins() {
+      const list = getDistrictAdmins();
+      const tb = document.getElementById("districtAdminsTbody");
+      if (list.length === 0) {
+        tb.innerHTML = `<tr><td colspan="8" class="p-5 text-center text-slate-500">अभी कोई जिला एडमिन नियुक्त नहीं किया गया है।</td></tr>`;
+        return;
+      }
+      tb.innerHTML = list.map((u, i) => `
+        <tr class="border-b hover:bg-indigo-50/40">
+          <td class="p-3">${i + 1}</td>
+          <td class="p-3 font-extrabold text-indigo-900">${u.district || "-"}</td>
+          <td class="p-3 font-bold">${u.fullName || "-"}</td>
+          <td class="p-3">${u.mobile || "-"}</td>
+          <td class="p-3">${u.assembly || "-"}</td>
+          <td class="p-3">${u.post || "-"}</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.status==='APPROVED'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700'}">${u.status || "PENDING"}</span></td>
+          <td class="p-3 no-print whitespace-nowrap space-x-1">
+            <button onclick="openDistrictInDetail('${u.district}')" class="bg-indigo-900 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold">जिले का डेटा</button>
+            <button onclick="toggleDistrictAdmin('${u.mobile}','district_admin')" class="bg-rose-600 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold">एडमिन हटाएँ</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    window.openDistrictInDetail = (dist) => {
+      document.getElementById("districtDetailSelect").value = dist;
+      switchTab("districtDetail");
+    };
 
     window.renderSummary = (key) => {
       currentSummaryKey = key;
@@ -411,7 +619,10 @@
           <td class="p-3 text-center"><button onclick="drillDownSummary('${key}','${encodeURIComponent(r.label)}','APPROVED')" class="font-bold text-emerald-700 hover:underline">${r.approved}</button></td>
           <td class="p-3 text-center"><button onclick="drillDownSummary('${key}','${encodeURIComponent(r.label)}','PENDING')" class="font-bold text-amber-700 hover:underline">${r.pending}</button></td>
           <td class="p-3 text-center"><button onclick="drillDownSummary('${key}','${encodeURIComponent(r.label)}','ELIGIBLE')" class="font-bold text-blue-700 hover:underline">${r.eligible}</button></td>
-          <td class="p-3 text-center no-print"><button onclick="drillDownSummary('${key}','${encodeURIComponent(r.label)}','ALL')" class="bg-indigo-900 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold">सूची देखें</button></td>
+          <td class="p-3 text-center no-print space-x-1 whitespace-nowrap">
+            <button onclick="drillDownSummary('${key}','${encodeURIComponent(r.label)}','ALL')" class="bg-indigo-900 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold">सूची देखें</button>
+            ${key === "district" ? `<button onclick="openDistrictInDetail('${r.label}')" class="bg-emerald-600 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold">पूर्ण विवरण</button>` : ""}
+          </td>
         </tr>
       `).join("");
     };
@@ -511,7 +722,6 @@
     window.openUserModal = (mobile) => {
       const u = allUsers.find(x => x.mobile === mobile);
       if (!u) return;
-      modalUserMobile = mobile;
       document.getElementById("mUserName").textContent = u.fullName || "";
       document.getElementById("mUserSub").textContent = `${u.post} | ${u.district} (${u.assembly})`;
       document.getElementById("userModalBody").innerHTML = `
@@ -544,6 +754,7 @@
     };
 
     window.toggleDistrictAdmin = async (mobile, role) => {
+      if (!isSuper) return;
       const next = role === "district_admin" ? "user" : "district_admin";
       await updateDoc(doc(db, "users", mobile), { role: next });
       toast("रोल अपडेट हो गया: " + next);
@@ -551,6 +762,7 @@
     };
 
     window.deleteUser = async (mobile) => {
+      if (!isSuper) return;
       if (!confirm("क्या आप इस कर्मचारी का रिकॉर्ड हटाना चाहते हैं?")) return;
       await deleteDoc(doc(db, "users", mobile));
       await bumpPortalMeta("membersV");
@@ -674,35 +886,82 @@
       loadGallery();
     };
 
-    // Donations
+    // Donations with Distinct Color-Coded UI for Verified / Pending / Rejected
+    window.setDonationFilter = (f) => {
+      currentDonationFilter = f;
+      ["ALL", "PENDING", "VERIFIED", "REJECTED"].forEach(k => {
+        const b = document.getElementById("df-" + k);
+        if (b) b.style.outline = k === f ? "2px solid #0f172a" : "none";
+      });
+      renderDonationsList();
+    };
+
     async function loadDonations() {
       const snap = await getDocs(collection(db, "donations"));
-      let total = 0; allDonationsCache = [];
+      allDonationsCache = [];
       snap.forEach(d => {
         const x = { id: d.id, ...d.data() };
         if (isSuper || x.district === session.district) {
-          total += Number(x.amount || 0);
           allDonationsCache.push(x);
         }
       });
+      allDonationsCache.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+      renderDonationsList();
+    }
+
+    function renderDonationsList() {
+      let total = 0;
+      const filtered = allDonationsCache.filter(r => {
+        const st = r.status || "PENDING";
+        return currentDonationFilter === "ALL" || st === currentDonationFilter;
+      });
+      filtered.forEach(r => { total += Number(r.amount || 0); });
+
       document.getElementById("adminDonationsList").innerHTML =
-        `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 font-bold text-emerald-800 mb-3">कुल डोनेशन: ₹${total}</div>` +
-        (allDonationsCache.map(r => `
-          <div class="p-3 rounded-xl border bg-slate-50 flex flex-wrap justify-between items-center gap-2 text-xs">
-            <div><b>${r.fullName}</b> (${r.mobile} | ${r.district}) — ${r.date} | UTR: <b>${r.ref}</b></div>
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-emerald-700">₹${r.amount}</span>
-              ${r.screenshotUrl ? `<a href="${r.screenshotUrl}" target="_blank" class="no-print bg-indigo-900 text-white px-2.5 py-1 rounded-lg">स्क्रीनशॉट</a>` : ""}
-              <button onclick="verifyDonation('${r.id}','VERIFIED')" class="no-print bg-emerald-600 text-white px-2 py-1 rounded-lg">Verify</button>
-              <button onclick="verifyDonation('${r.id}','REJECTED')" class="no-print bg-rose-600 text-white px-2 py-1 rounded-lg">Reject</button>
+        `<div class="p-3 rounded-xl bg-slate-900 text-white font-bold mb-3 flex flex-wrap justify-between">
+          <span>कुल रिकॉर्ड: ${filtered.length}</span>
+          <span>कुल राशि: ₹${total}</span>
+        </div>` +
+        (filtered.map(r => {
+          const st = r.status || "PENDING";
+          const cardStyle = st === "VERIFIED"
+            ? "bg-emerald-50 border-emerald-400 border-l-8"
+            : st === "REJECTED"
+            ? "bg-rose-50 border-rose-400 border-l-8"
+            : "bg-amber-50 border-amber-400 border-l-8";
+          const badgeStyle = st === "VERIFIED"
+            ? "bg-emerald-600 text-white"
+            : st === "REJECTED"
+            ? "bg-rose-600 text-white"
+            : "bg-amber-500 text-white";
+          const badgeLabel = st === "VERIFIED"
+            ? "✓ VERIFIED"
+            : st === "REJECTED"
+            ? "✕ REJECTED"
+            : "⏳ PENDING";
+          return `
+            <div class="p-3.5 rounded-2xl border ${cardStyle} flex flex-wrap justify-between items-center gap-3 text-xs shadow-sm">
+              <div>
+                <div class="flex items-center gap-2 mb-0.5">
+                  <span class="font-extrabold text-slate-900 text-sm">${r.fullName}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeStyle}">${badgeLabel}</span>
+                </div>
+                <div class="text-slate-700">${r.mobile} | ${r.district} — ${r.date || ""} | UTR: <b>${r.ref}</b></div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold text-base text-slate-900">₹${r.amount}</span>
+                ${r.screenshotUrl ? `<a href="${r.screenshotUrl}" target="_blank" class="no-print bg-indigo-900 text-white px-2.5 py-1.5 rounded-lg font-bold">स्क्रीनशॉट</a>` : ""}
+                <button onclick="verifyDonation('${r.id}','VERIFIED')" class="no-print bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg font-bold">Verify</button>
+                <button onclick="verifyDonation('${r.id}','REJECTED')" class="no-print bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-1.5 rounded-lg font-bold">Reject</button>
+              </div>
             </div>
-          </div>
-        `).join("") || `<div class="text-slate-500">कोई डोनेशन रिकॉर्ड नहीं है।</div>`);
+          `;
+        }).join("") || `<div class="text-slate-500 p-4 text-center">इस श्रेणी में कोई डोनेशन रिकॉर्ड नहीं है।</div>`);
     }
 
     window.verifyDonation = async (id, status) => {
       await updateDoc(doc(db, "donations", id), { status });
-      toast(`डोनेशन स्थिति: ${status}`);
+      toast(`डोनेशन स्थिति अपडेट: ${status}`);
       loadDonations();
     };
 
@@ -719,6 +978,14 @@
 
     window.exportCurrentSummaryCSV = () => {
       downloadCSV(`summary_${currentSummaryKey}.csv`, ["Category", "Total", "Approved", "Pending", "Eligible"], currentSummaryRows.map(r => [r.label, r.total, r.approved, r.pending, r.eligible]));
+    };
+    window.exportDistrictDetailCSV = () => {
+      const dist = document.getElementById("districtDetailSelect").value || "ALL";
+      downloadCSV(
+        `district_detail_${dist}.csv`,
+        ["Name", "Mobile", "DOB", "District", "Assembly", "Office", "Post", "JoiningDate", "ExpYears", "Education", "Technical", "CPCT", "CPCTScore", "CPCTDate", "Eligibility", "Status", "Role"],
+        currentDistrictDetailRows.map(u => [u.fullName, u.mobile, u.dob, u.district, u.assembly, u.officeType, u.post, u.joiningDate, u.expYears, u.education, u.technicalQualification, u.cpctStatus, u.cpctScore, u.cpctDate, u.eligibility, u.status, u.role])
+      );
     };
     window.exportUsersCSV = (arr, name) => {
       downloadCSV(name, ["Name", "Mobile", "District", "Assembly", "Office", "Post", "Education", "CPCT", "ExpYears", "Eligibility", "Status", "Role"], arr.map(u => [u.fullName, u.mobile, u.district, u.assembly, u.officeType, u.post, u.education, u.cpctStatus, u.expYears, u.eligibility, u.status, u.role]));
@@ -753,11 +1020,38 @@
       } catch (e) { toast("बैकअप त्रुटि: " + e.message, false); }
     };
 
+    // Super Admin Password Change (ONLY Super Admin + Old Password Verification)
     window.changeSuperAdminPass = async (e) => {
       e.preventDefault();
-      await setDoc(doc(db, "settings", "superadmin"), { password: document.getElementById("newAdminPass").value }, { merge: true });
-      e.target.reset();
-      toast("सुपर एडमिन पासवर्ड बदल दिया गया!");
+      if (!isSuper) {
+        toast("केवल सुपर एडमिन ही पासवर्ड बदल सकता है।", false);
+        return;
+      }
+      const oldPass = document.getElementById("oldAdminPass").value;
+      const newPass = document.getElementById("newAdminPass").value;
+      const confirmPass = document.getElementById("confirmAdminPass").value;
+
+      if (newPass !== confirmPass) {
+        toast("नया पासवर्ड और कन्फ़र्म पासवर्ड मेल नहीं खा रहे!", false);
+        return;
+      }
+
+      try {
+        const ref = doc(db, "settings", "superadmin");
+        const snap = await getDoc(ref);
+        const currentStoredPass = (snap.exists() && snap.data().password) ? snap.data().password : "1234";
+
+        if (oldPass !== currentStoredPass) {
+          toast("पुराना पासवर्ड गलत है!", false);
+          return;
+        }
+
+        await setDoc(ref, { password: newPass, updatedAt: serverTimestamp() }, { merge: true });
+        e.target.reset();
+        toast("सुपर एडमिन पासवर्ड सफलतापूर्वक बदल दिया गया!");
+      } catch (err) {
+        toast("पासवर्ड अपडेट त्रुटि: " + err.message, false);
+      }
     };
 
     loadAllData();
