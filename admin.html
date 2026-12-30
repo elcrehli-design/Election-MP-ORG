@@ -6,112 +6,248 @@
   <title>एडमिन पैनल | एमपी निर्वाचन बंधन</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>body { font-family: 'Noto Sans Devanagari', sans-serif; }</style>
+  <style>
+    body { font-family: 'Noto Sans Devanagari', sans-serif; }
+    .hero-bar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #064e3b 100%);
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
 
-  <!-- Top Bar -->
-  <header class="bg-indigo-950 text-white shadow">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
-      <div>
-        <h1 class="font-extrabold text-lg">एमपी निर्वाचन बंधन — एडमिन पैनल</h1>
-        <p id="adminInfo" class="text-xs text-amber-300">लोड हो रहा है...</p>
+  <!-- Top Header -->
+  <header class="hero-bar text-white shadow-lg sticky top-0 z-40 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-300 to-emerald-400 text-slate-950 font-black flex items-center justify-center shadow">MP</div>
+        <div>
+          <h1 class="font-extrabold text-lg leading-tight">एमपी निर्वाचन बंधन — एडमिन पैनल</h1>
+          <p id="adminInfo" class="text-xs text-emerald-300">लोड हो रहा है...</p>
+        </div>
       </div>
-      <div class="flex gap-2">
-        <a href="index.html" class="bg-white/15 hover:bg-white/25 text-xs font-bold px-3 py-2 rounded-lg">मुख्य पेज</a>
-        <button onclick="logoutAdmin()" class="bg-rose-600 hover:bg-rose-700 text-xs font-bold px-3 py-2 rounded-lg">लॉगआउट</button>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="downloadFullBackup()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-2 rounded-xl shadow">⬇ पूरा बैकअप (JSON)</button>
+        <button onclick="window.print()" class="bg-indigo-700 hover:bg-indigo-600 text-white text-xs font-bold px-3 py-2 rounded-xl shadow">🖨 प्रिंट</button>
+        <a href="index.html" class="bg-white/15 hover:bg-white/25 text-xs font-bold px-3 py-2 rounded-xl">मुख्य पेज</a>
+        <button onclick="logoutAdmin()" class="bg-rose-600 hover:bg-rose-500 text-xs font-bold px-3 py-2 rounded-xl">लॉगआउट</button>
       </div>
     </div>
   </header>
 
-  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-5 py-3 rounded-xl shadow-xl text-white text-sm font-medium"></div>
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-5 py-3 rounded-xl shadow-xl text-white text-sm font-semibold no-print"></div>
+
+  <!-- User Detail Modal -->
+  <div id="userModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border">
+      <div class="hero-bar text-white p-5 flex items-center justify-between">
+        <div>
+          <h3 id="mUserName" class="text-lg font-extrabold">कर्मचारी विवरण</h3>
+          <p id="mUserSub" class="text-xs text-emerald-300"></p>
+        </div>
+        <button onclick="closeUserModal()" class="no-print bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-lg text-xs font-bold">बंद करें ✕</button>
+      </div>
+      <div id="userModalBody" class="p-6 space-y-4 text-sm"></div>
+      <div class="p-4 bg-slate-50 border-t flex flex-wrap justify-end gap-2 no-print">
+        <button onclick="printModalUser()" class="bg-indigo-900 text-white text-xs font-bold px-4 py-2 rounded-xl">🖨 प्रिंट विवरण</button>
+        <button id="mApproveBtn" class="bg-emerald-600 text-white text-xs font-bold px-4 py-2 rounded-xl">✓ Approve</button>
+        <button id="mRejectBtn" class="bg-rose-600 text-white text-xs font-bold px-4 py-2 rounded-xl">✕ Reject</button>
+      </div>
+    </div>
+  </div>
 
   <main class="max-w-7xl mx-auto px-4 py-6 w-full flex-1 space-y-6">
-    <!-- Tabs -->
-    <div class="flex flex-wrap gap-2">
-      <button onclick="switchTab('users')" id="t-users" class="px-4 py-2 rounded-xl text-sm font-bold bg-indigo-900 text-white">कर्मचारी व जिला एडमिन</button>
-      <button onclick="switchTab('docs')" id="t-docs" class="px-4 py-2 rounded-xl text-sm font-bold bg-white border">दस्तावेज़ प्रबंधन</button>
-      <button onclick="switchTab('notices')" id="t-notices" class="px-4 py-2 rounded-xl text-sm font-bold bg-white border">संगठन की आवाज़ (सूचनाएँ)</button>
-      <button onclick="switchTab('gallery')" id="t-gallery" class="px-4 py-2 rounded-xl text-sm font-bold bg-white border">फ़ोटो गैलरी अपलोड</button>
-      <button onclick="switchTab('donations')" id="t-donations" class="px-4 py-2 rounded-xl text-sm font-bold bg-white border">डोनेशन रिकॉर्ड</button>
-      <button onclick="switchTab('settings')" id="t-settings" class="hidden px-4 py-2 rounded-xl text-sm font-bold bg-white border">एडमिन पासवर्ड बदलें</button>
+
+    <!-- Navigation Tabs -->
+    <div class="flex flex-wrap gap-2 no-print">
+      <button onclick="switchTab('summary')" id="t-summary" class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-gradient-to-r from-indigo-900 to-emerald-800 text-white shadow">📊 समरी व रिपोर्ट्स</button>
+      <button onclick="switchTab('approvals')" id="t-approvals" class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-white border hover:bg-slate-50">✅ स्वीकृति कतार (<span id="pendingBadge">0</span>)</button>
+      <button onclick="switchTab('users')" id="t-users" class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-white border hover:bg-slate-50">👥 सभी कर्मचारी</button>
+      <button onclick="switchTab('docs')" id="t-docs" class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-white border hover:bg-slate-50">📁 दस्तावेज़</button>
+      <button onclick="switchTab('notices')" id="t-notices" class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-white border hover:bg-slate-50">📢 सूचनाएँ भेजें</button>
+      <button onclick="switchTab('gallery')" id="t-gallery" class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-white border hover:bg-slate-50">🖼 गैलरी</button>
+      <button onclick="switchTab('donations')" id="t-donations" class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-white border hover:bg-slate-50">💰 डोनेशन</button>
+      <button onclick="switchTab('settings')" id="t-settings" class="hidden px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-white border hover:bg-slate-50">⚙ सेटिंग्स</button>
     </div>
 
-    <!-- Users Table -->
-    <section id="tab-users" class="bg-white rounded-2xl border shadow-sm p-5 overflow-x-auto">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <h2 class="font-bold text-lg text-indigo-950">रजिस्टर्ड कर्मचारी सूची</h2>
-        <input id="searchUser" oninput="renderUsers()" type="text" placeholder="नाम, मोबाइल या जिला खोजें..." class="border rounded-xl px-3 py-1.5 text-sm w-64" />
+    <!-- 1. SUMMARY & ANALYTICS TAB -->
+    <section id="tab-summary" class="space-y-6">
+      <!-- Clickable KPI Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div onclick="filterAndShowUsers('ALL','सभी कर्मचारी')" class="cursor-pointer bg-gradient-to-br from-slate-900 to-indigo-900 text-white p-4 rounded-2xl shadow hover:scale-[1.02] transition">
+          <div class="text-[11px] text-indigo-200 font-semibold">कुल कर्मचारी</div>
+          <div id="kpiTotal" class="text-2xl font-extrabold mt-1">0</div>
+        </div>
+        <div onclick="filterAndShowUsers('APPROVED','स्वीकृत कर्मचारी')" class="cursor-pointer bg-gradient-to-br from-emerald-600 to-teal-600 text-white p-4 rounded-2xl shadow hover:scale-[1.02] transition">
+          <div class="text-[11px] text-emerald-100 font-semibold">स्वीकृत (Approved)</div>
+          <div id="kpiApproved" class="text-2xl font-extrabold mt-1">0</div>
+        </div>
+        <div onclick="filterAndShowUsers('PENDING','लंबित कर्मचारी')" class="cursor-pointer bg-gradient-to-br from-amber-500 to-orange-500 text-white p-4 rounded-2xl shadow hover:scale-[1.02] transition">
+          <div class="text-[11px] text-amber-100 font-semibold">लंबित (Pending)</div>
+          <div id="kpiPending" class="text-2xl font-extrabold mt-1">0</div>
+        </div>
+        <div onclick="filterAndShowUsers('ELIGIBLE','पात्र कर्मचारी')" class="cursor-pointer bg-gradient-to-br from-blue-600 to-cyan-600 text-white p-4 rounded-2xl shadow hover:scale-[1.02] transition">
+          <div class="text-[11px] text-blue-100 font-semibold">पात्र (Eligible)</div>
+          <div id="kpiEligible" class="text-2xl font-extrabold mt-1">0</div>
+        </div>
+        <div onclick="filterAndShowUsers('CPCT_YES','CPCT उत्तीर्ण')" class="cursor-pointer bg-gradient-to-br from-purple-600 to-fuchsia-600 text-white p-4 rounded-2xl shadow hover:scale-[1.02] transition">
+          <div class="text-[11px] text-purple-100 font-semibold">CPCT उत्तीर्ण</div>
+          <div id="kpiCpct" class="text-2xl font-extrabold mt-1">0</div>
+        </div>
+        <div onclick="switchTab('donations')" class="cursor-pointer bg-gradient-to-br from-rose-600 to-pink-600 text-white p-4 rounded-2xl shadow hover:scale-[1.02] transition">
+          <div class="text-[11px] text-rose-100 font-semibold">कुल डोनेशन</div>
+          <div id="kpiDonTotal" class="text-xl font-extrabold mt-1">₹0</div>
+        </div>
       </div>
-      <table class="w-full text-xs text-left border-collapse">
-        <thead>
-          <tr class="bg-slate-100 text-slate-700 border-b">
-            <th class="p-2.5">नाम</th>
-            <th class="p-2.5">मोबाइल</th>
-            <th class="p-2.5">जिला / विधानसभा</th>
-            <th class="p-2.5">पद</th>
-            <th class="p-2.5">अनुभव / पात्रता</th>
-            <th class="p-2.5">स्थिति</th>
-            <th class="p-2.5">रोल</th>
-            <th class="p-2.5">एक्शन</th>
-          </tr>
-        </thead>
-        <tbody id="usersTbody"><tr><td colspan="8" class="p-4 text-center">लोड हो रहा है...</td></tr></tbody>
-      </table>
+
+      <!-- Summary Category Selector -->
+      <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-4 print-card">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="font-extrabold text-lg text-slate-900">श्रेणीवार संख्यात्मक समरी (क्लिक करें और तुरंत सूची देखें)</h2>
+          <div class="flex flex-wrap gap-2 no-print">
+            <button onclick="exportCurrentSummaryCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl">⬇ Excel/CSV</button>
+            <button onclick="window.print()" class="bg-indigo-900 hover:bg-indigo-800 text-white text-xs font-bold px-3 py-2 rounded-xl">🖨 प्रिंट</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 no-print" id="summaryCategoryBtns">
+          <button onclick="renderSummary('district')" id="sc-district" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-900 text-white">जिलावार</button>
+          <button onclick="renderSummary('assembly')" id="sc-assembly" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">विधानसभावार</button>
+          <button onclick="renderSummary('post')" id="sc-post" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">पदवार</button>
+          <button onclick="renderSummary('education')" id="sc-education" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">योग्यता अनुसार</button>
+          <button onclick="renderSummary('cpct')" id="sc-cpct" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">CPCT अनुसार</button>
+          <button onclick="renderSummary('experience')" id="sc-experience" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">अनुभव अनुसार</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b">
+                <th class="p-3">क्र.</th>
+                <th class="p-3" id="summaryColTitle">श्रेणी</th>
+                <th class="p-3 text-center">कुल</th>
+                <th class="p-3 text-center text-emerald-700">Approved</th>
+                <th class="p-3 text-center text-amber-700">Pending</th>
+                <th class="p-3 text-center text-blue-700">Eligible</th>
+                <th class="p-3 text-center no-print">देखें</th>
+              </tr>
+            </thead>
+            <tbody id="summaryTbody"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
-    <!-- Documents -->
-    <section id="tab-docs" class="hidden bg-white rounded-2xl border shadow-sm p-5">
-      <h2 class="font-bold text-lg text-indigo-950 mb-4">कर्मचारी दस्तावेज़ (देखें व हटाएँ)</h2>
+    <!-- 2. SEPARATE APPROVAL QUEUE TAB -->
+    <section id="tab-approvals" class="hidden bg-white rounded-3xl border shadow-sm p-5 space-y-4 print-card">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-extrabold text-lg text-slate-900">अलग स्वीकृति कतार (Pending Approvals)</h2>
+          <p class="text-xs text-slate-500">यहाँ से लंबित कर्मचारियों का विवरण देखकर Approve या Reject करें।</p>
+        </div>
+        <button onclick="exportUsersCSV(getPendingUsers(), 'pending_approvals.csv')" class="no-print bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl">⬇ CSV डाउनलोड</button>
+      </div>
+      <div id="approvalsList" class="space-y-3"></div>
+    </section>
+
+    <!-- 3. ALL USERS TABLE -->
+    <section id="tab-users" class="hidden bg-white rounded-3xl border shadow-sm p-5 space-y-4 print-card">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="usersHeading" class="font-extrabold text-lg text-slate-900">रजिस्टर्ड कर्मचारी सूची</h2>
+          <p id="usersSubHeading" class="text-xs text-slate-500"></p>
+        </div>
+        <div class="flex flex-wrap gap-2 no-print">
+          <input id="searchUser" oninput="renderUsers()" type="text" placeholder="नाम, मोबाइल, जिला खोजें..." class="border rounded-xl px-3 py-1.5 text-sm w-56" />
+          <button onclick="resetUserFilter()" class="bg-slate-200 hover:bg-slate-300 text-xs font-bold px-3 py-1.5 rounded-xl">फ़िल्टर हटाएँ</button>
+          <button onclick="exportUsersCSV(currentFilteredUsers, 'employees_list.csv')" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl">⬇ CSV/Excel</button>
+          <button onclick="window.print()" class="bg-indigo-900 text-white text-xs font-bold px-3 py-1.5 rounded-xl">🖨 प्रिंट</button>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 border-b">
+              <th class="p-2.5">नाम</th>
+              <th class="p-2.5">मोबाइल</th>
+              <th class="p-2.5">जिला / विधानसभा</th>
+              <th class="p-2.5">पद / योग्यता</th>
+              <th class="p-2.5">CPCT / अनुभव</th>
+              <th class="p-2.5">स्थिति</th>
+              <th class="p-2.5">रोल</th>
+              <th class="p-2.5 no-print">एक्शन</th>
+            </tr>
+          </thead>
+          <tbody id="usersTbody"><tr><td colspan="8" class="p-4 text-center">लोड हो रहा है...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. DOCUMENTS TAB -->
+    <section id="tab-docs" class="hidden bg-white rounded-3xl border shadow-sm p-5 space-y-4 print-card">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="font-extrabold text-lg text-slate-900">कर्मचारी दस्तावेज़ प्रबंधन</h2>
+        <button onclick="exportDocsCSV()" class="no-print bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl">⬇ CSV डाउनलोड</button>
+      </div>
       <div id="adminDocsList" class="space-y-2 text-sm">लोड हो रहा है...</div>
     </section>
 
-    <!-- Notices / Voice -->
+    <!-- 5. NOTICES TAB -->
     <section id="tab-notices" class="hidden space-y-5">
-      <div class="bg-white rounded-2xl border shadow-sm p-5">
-        <h2 class="font-bold text-lg text-indigo-950 mb-3">नई सूचना / संगठन की आवाज़ जोड़ें</h2>
+      <div class="bg-white rounded-3xl border shadow-sm p-5">
+        <h2 class="font-extrabold text-lg text-slate-900 mb-3">पोर्टल पर नई सूचना / संगठन की आवाज़ भेजें</h2>
         <form onsubmit="addNotice(event)" class="space-y-3">
-          <input id="nTitle" type="text" required placeholder="सूचना का शीर्षक" class="w-full border rounded-xl px-3 py-2 text-sm" />
-          <textarea id="nBody" required rows="3" placeholder="पूरा संदेश लिखें..." class="w-full border rounded-xl px-3 py-2 text-sm"></textarea>
-          <input id="nLink" type="url" placeholder="वैकल्पिक लिंक (https://...)" class="w-full border rounded-xl px-3 py-2 text-sm" />
-          <button type="submit" class="bg-indigo-900 text-white font-bold px-5 py-2 rounded-xl text-sm">प्रकाशित करें</button>
+          <input id="nTitle" type="text" required placeholder="सूचना का शीर्षक" class="w-full border rounded-xl px-3 py-2.5 text-sm" />
+          <textarea id="nBody" required rows="3" placeholder="पूरा संदेश लिखें..." class="w-full border rounded-xl px-3 py-2.5 text-sm"></textarea>
+          <input id="nLink" type="url" placeholder="वैकल्पिक लिंक (https://...)" class="w-full border rounded-xl px-3 py-2.5 text-sm" />
+          <button type="submit" class="bg-gradient-to-r from-indigo-900 to-emerald-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm shadow">प्रकाशित करें</button>
         </form>
       </div>
       <div id="adminNoticesList" class="space-y-3"></div>
     </section>
 
-    <!-- Gallery Upload -->
+    <!-- 6. GALLERY TAB -->
     <section id="tab-gallery" class="hidden space-y-5">
-      <div class="bg-white rounded-2xl border shadow-sm p-5">
-        <h2 class="font-bold text-lg text-indigo-950 mb-3">होमपेज गैलरी के लिए फ़ोटो अपलोड करें</h2>
+      <div class="bg-white rounded-3xl border shadow-sm p-5">
+        <h2 class="font-extrabold text-lg text-slate-900 mb-3">होमपेज गैलरी के लिए फ़ोटो अपलोड करें</h2>
         <form onsubmit="uploadGalleryPhoto(event)" class="grid md:grid-cols-3 gap-3 items-end">
-          <input id="gTitle" type="text" required placeholder="फ़ोटो का शीर्षक / कार्यक्रम नाम" class="border rounded-xl px-3 py-2 text-sm" />
+          <input id="gTitle" type="text" required placeholder="फ़ोटो का शीर्षक / कार्यक्रम नाम" class="border rounded-xl px-3 py-2.5 text-sm" />
           <input id="gFile" type="file" required accept="image/*" class="border rounded-xl p-1.5 text-xs bg-slate-50" />
-          <button type="submit" class="bg-emerald-600 text-white font-bold py-2 px-4 rounded-xl text-sm">गैलरी में जोड़ें</button>
+          <button type="submit" class="bg-emerald-600 text-white font-bold py-2.5 px-4 rounded-xl text-sm shadow">गैलरी में जोड़ें</button>
         </form>
       </div>
       <div id="adminGalleryList" class="grid sm:grid-cols-2 md:grid-cols-4 gap-4"></div>
     </section>
 
-    <!-- Donations -->
-    <section id="tab-donations" class="hidden bg-white rounded-2xl border shadow-sm p-5">
-      <h2 class="font-bold text-lg text-indigo-950 mb-4">सभी डोनेशन रिकॉर्ड</h2>
+    <!-- 7. DONATIONS TAB -->
+    <section id="tab-donations" class="hidden bg-white rounded-3xl border shadow-sm p-5 space-y-4 print-card">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="font-extrabold text-lg text-slate-900">डोनेशन रिकॉर्ड एवं सत्यापन</h2>
+        <button onclick="exportDonationsCSV()" class="no-print bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl">⬇ CSV डाउनलोड</button>
+      </div>
       <div id="adminDonationsList" class="space-y-2 text-sm">लोड हो रहा है...</div>
     </section>
 
-    <!-- Super Admin Password Change -->
-    <section id="tab-settings" class="hidden bg-white rounded-2xl border shadow-sm p-5 max-w-md">
-      <h2 class="font-bold text-lg text-indigo-950 mb-3">सुपर एडमिन पासवर्ड बदलें</h2>
+    <!-- 8. SUPER ADMIN SETTINGS -->
+    <section id="tab-settings" class="hidden bg-white rounded-3xl border shadow-sm p-6 max-w-md space-y-4">
+      <h2 class="font-extrabold text-lg text-slate-900">सुपर एडमिन पासवर्ड बदलें</h2>
       <form onsubmit="changeSuperAdminPass(event)" class="space-y-3">
-        <input id="newAdminPass" type="password" required minlength="4" placeholder="नया पासवर्ड दर्ज करें" class="w-full border rounded-xl px-3 py-2 text-sm" />
-        <button type="submit" class="bg-amber-500 text-white font-bold px-5 py-2 rounded-xl text-sm">पासवर्ड अपडेट करें</button>
+        <input id="newAdminPass" type="password" required minlength="6" placeholder="नया पासवर्ड दर्ज करें" class="w-full border rounded-xl px-3 py-2.5 text-sm" />
+        <button type="submit" class="bg-amber-500 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow">पासवर्ड अपडेट करें</button>
       </form>
     </section>
+
   </main>
+
+  <footer class="bg-slate-950 text-slate-400 text-xs text-center py-4 no-print">
+    © 2026 एमपी निर्वाचन बंधन — एडमिन पैनल | IT Team Manager: रोशन प्रजापति (रहली टेक्निकल)
+  </footer>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getFirestore, collection, doc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, query, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getFirestore, collection, doc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBdWOtmDT3KC3yuJ2bRdbsMjxbZLTacpM4",
@@ -123,148 +259,340 @@
       measurementId: "G-3GN34HDDGP"
     };
 
-    const GOOGLE_DRIVE_UPLOAD_URL = "https://script.google.com/macros/s/AKfycbw4uitdsT_iiz7e_DGdGxRMRwsB3kAey-z4cdiAFhy2NENcllMItlleWJwbe7A1R59Q/exec";
+    const FILE_SERVICE_URL = "https://script.google.com/macros/s/AKfycbw4uitdsT_iiz7e_DGdGxRMRwsB3kAey-z4cdiAFhy2NENcllMItlleWJwbe7A1R59Q/exec";
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const session = JSON.parse(sessionStorage.getItem("mpnb_session") || "null");
+    const session = JSON.parse(sessionStorage.getItem("mpnb_session") || localStorage.getItem("mpnb_user") || "null");
     if (!session || (session.role !== "superadmin" && session.role !== "district_admin")) {
       window.location.href = "index.html";
     }
 
     const isSuper = session.role === "superadmin";
-    document.getElementById("adminInfo").textContent = `${session.name} | रोल: ${isSuper ? "सुपर एडमिन (सभी जिले)" : "जिला एडमिन (" + session.district + ")"}`;
+    document.getElementById("adminInfo").textContent = `${session.name || session.fullName} | ${isSuper ? "सुपर एडमिन (सभी जिले)" : "जिला एडमिन (" + session.district + ")"}`;
     if (isSuper) document.getElementById("t-settings").classList.remove("hidden");
+    else document.getElementById("sc-district").classList.add("hidden");
 
     let allUsers = [];
+    let currentFilteredUsers = [];
+    let activeFilterFn = () => true;
+    let activeFilterLabel = "सभी कर्मचारी";
+    let currentSummaryKey = isSuper ? "district" : "assembly";
+    let currentSummaryRows = [];
+    let allDocsCache = [];
+    let allDonationsCache = [];
+    let modalUserMobile = null;
 
     window.toast = (msg, ok = true) => {
       const el = document.getElementById("toast");
       el.textContent = msg;
-      el.className = "fixed bottom-5 right-5 z-50 px-5 py-3 rounded-xl shadow-xl text-white text-sm font-medium " + (ok ? "bg-emerald-600" : "bg-rose-600");
+      el.className = "fixed bottom-5 right-5 z-50 px-5 py-3 rounded-xl shadow-xl text-white text-sm font-semibold no-print " + (ok ? "bg-emerald-600" : "bg-rose-600");
       el.classList.remove("hidden");
       setTimeout(() => el.classList.add("hidden"), 3500);
     };
 
+    async function bumpPortalMeta(field) {
+      try {
+        await setDoc(doc(db, "settings", "portal_meta"), { [field]: increment(1), updatedAt: serverTimestamp() }, { merge: true });
+      } catch {}
+    }
+
     window.logoutAdmin = () => {
       sessionStorage.removeItem("mpnb_session");
+      localStorage.removeItem("mpnb_user");
       window.location.href = "index.html";
     };
 
     window.switchTab = (tab) => {
-      ["users", "docs", "notices", "gallery", "donations", "settings"].forEach(t => {
+      ["summary", "approvals", "users", "docs", "notices", "gallery", "donations", "settings"].forEach(t => {
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
         const btn = document.getElementById("t-" + t);
-        if (btn) btn.className = t === tab ? "px-4 py-2 rounded-xl text-sm font-bold bg-indigo-900 text-white" : "px-4 py-2 rounded-xl text-sm font-bold bg-white border";
+        if (btn) btn.className = t === tab
+          ? "px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-gradient-to-r from-indigo-900 to-emerald-800 text-white shadow"
+          : "px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-white border hover:bg-slate-50";
       });
+      if (tab === "approvals") renderApprovals();
+      if (tab === "users") renderUsers();
       if (tab === "docs") loadDocs();
       if (tab === "notices") loadNotices();
       if (tab === "gallery") loadGallery();
       if (tab === "donations") loadDonations();
     };
 
-    async function loadUsers() {
-      const snap = await getDocs(collection(db, "users"));
+    function getPendingUsers() {
+      return allUsers.filter(u => (u.status || "PENDING") === "PENDING");
+    }
+
+    function expBucket(exp) {
+      const n = parseFloat(exp || 0);
+      if (n >= 5) return "5 वर्ष या अधिक";
+      if (n >= 2) return "2 से 5 वर्ष";
+      return "2 वर्ष से कम";
+    }
+
+    async function loadAllData() {
+      const [uSnap, dSnap] = await Promise.all([
+        getDocs(collection(db, "users")),
+        getDocs(collection(db, "donations"))
+      ]);
       allUsers = [];
-      snap.forEach(d => {
+      uSnap.forEach(d => {
         const u = d.data();
         if (isSuper || u.district === session.district) allUsers.push(u);
       });
+      allDonationsCache = [];
+      let donTotal = 0;
+      dSnap.forEach(d => {
+        const x = { id: d.id, ...d.data() };
+        if (isSuper || x.district === session.district) {
+          donTotal += Number(x.amount || 0);
+          allDonationsCache.push(x);
+        }
+      });
+
+      document.getElementById("kpiTotal").textContent = allUsers.length;
+      document.getElementById("kpiApproved").textContent = allUsers.filter(u => u.status === "APPROVED").length;
+      document.getElementById("kpiPending").textContent = getPendingUsers().length;
+      document.getElementById("pendingBadge").textContent = getPendingUsers().length;
+      document.getElementById("kpiEligible").textContent = allUsers.filter(u => u.eligibility === "ELIGIBLE").length;
+      document.getElementById("kpiCpct").textContent = allUsers.filter(u => u.cpctStatus === "YES").length;
+      document.getElementById("kpiDonTotal").textContent = "₹" + donTotal;
+
+      renderSummary(currentSummaryKey);
+      renderApprovals();
       renderUsers();
+    }
+
+    window.renderSummary = (key) => {
+      currentSummaryKey = key;
+      const titles = {
+        district: "जिला (District)",
+        assembly: "विधानसभा (Assembly)",
+        post: "पद (Post)",
+        education: "शैक्षणिक योग्यता",
+        cpct: "CPCT स्थिति",
+        experience: "अनुभव वर्ग"
+      };
+      document.getElementById("summaryColTitle").textContent = titles[key] || "श्रेणी";
+      ["district", "assembly", "post", "education", "cpct", "experience"].forEach(k => {
+        const b = document.getElementById("sc-" + k);
+        if (b) b.className = k === key ? "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-900 text-white" : "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700";
+      });
+
+      const map = {};
+      allUsers.forEach(u => {
+        let label = "अन्य";
+        if (key === "district") label = u.district || "अन्य";
+        else if (key === "assembly") label = u.assembly || "अन्य";
+        else if (key === "post") label = u.post || "अन्य";
+        else if (key === "education") label = u.education || "अन्य";
+        else if (key === "cpct") label = u.cpctStatus || "NA";
+        else if (key === "experience") label = expBucket(u.expYears);
+
+        if (!map[label]) map[label] = { label, total: 0, approved: 0, pending: 0, eligible: 0 };
+        map[label].total++;
+        if (u.status === "APPROVED") map[label].approved++;
+        if ((u.status || "PENDING") === "PENDING") map[label].pending++;
+        if (u.eligibility === "ELIGIBLE") map[label].eligible++;
+      });
+
+      currentSummaryRows = Object.values(map).sort((a, b) => b.total - a.total);
+      const tb = document.getElementById("summaryTbody");
+      if (currentSummaryRows.length === 0) {
+        tb.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-500">कोई डेटा उपलब्ध नहीं है।</td></tr>`;
+        return;
+      }
+      tb.innerHTML = currentSummaryRows.map((r, i) => `
+        <tr class="border-b hover:bg-indigo-50/50 transition">
+          <td class="p-3">${i + 1}</td>
+          <td class="p-3 font-bold text-slate-900">${r.label}</td>
+          <td class="p-3 text-center"><button onclick="drillDownSummary('${key}','${encodeURIComponent(r.label)}','ALL')" class="font-extrabold text-indigo-900 hover:underline">${r.total}</button></td>
+          <td class="p-3 text-center"><button onclick="drillDownSummary('${key}','${encodeURIComponent(r.label)}','APPROVED')" class="font-bold text-emerald-700 hover:underline">${r.approved}</button></td>
+          <td class="p-3 text-center"><button onclick="drillDownSummary('${key}','${encodeURIComponent(r.label)}','PENDING')" class="font-bold text-amber-700 hover:underline">${r.pending}</button></td>
+          <td class="p-3 text-center"><button onclick="drillDownSummary('${key}','${encodeURIComponent(r.label)}','ELIGIBLE')" class="font-bold text-blue-700 hover:underline">${r.eligible}</button></td>
+          <td class="p-3 text-center no-print"><button onclick="drillDownSummary('${key}','${encodeURIComponent(r.label)}','ALL')" class="bg-indigo-900 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold">सूची देखें</button></td>
+        </tr>
+      `).join("");
+    };
+
+    window.drillDownSummary = (key, encLabel, statusFilter) => {
+      const label = decodeURIComponent(encLabel);
+      activeFilterFn = (u) => {
+        let val = "अन्य";
+        if (key === "district") val = u.district || "अन्य";
+        else if (key === "assembly") val = u.assembly || "अन्य";
+        else if (key === "post") val = u.post || "अन्य";
+        else if (key === "education") val = u.education || "अन्य";
+        else if (key === "cpct") val = u.cpctStatus || "NA";
+        else if (key === "experience") val = expBucket(u.expYears);
+        if (val !== label) return false;
+        if (statusFilter === "APPROVED") return u.status === "APPROVED";
+        if (statusFilter === "PENDING") return (u.status || "PENDING") === "PENDING";
+        if (statusFilter === "ELIGIBLE") return u.eligibility === "ELIGIBLE";
+        return true;
+      };
+      activeFilterLabel = `${label} (${statusFilter})`;
+      switchTab("users");
+    };
+
+    window.filterAndShowUsers = (mode, label) => {
+      if (mode === "ALL") activeFilterFn = () => true;
+      else if (mode === "APPROVED") activeFilterFn = u => u.status === "APPROVED";
+      else if (mode === "PENDING") activeFilterFn = u => (u.status || "PENDING") === "PENDING";
+      else if (mode === "ELIGIBLE") activeFilterFn = u => u.eligibility === "ELIGIBLE";
+      else if (mode === "CPCT_YES") activeFilterFn = u => u.cpctStatus === "YES";
+      activeFilterLabel = label;
+      switchTab("users");
+    };
+
+    window.resetUserFilter = () => {
+      activeFilterFn = () => true;
+      activeFilterLabel = "सभी कर्मचारी";
+      document.getElementById("searchUser").value = "";
+      renderUsers();
+    };
+
+    function renderApprovals() {
+      const list = getPendingUsers();
+      const box = document.getElementById("approvalsList");
+      if (list.length === 0) {
+        box.innerHTML = `<div class="p-6 text-center text-sm text-emerald-700 bg-emerald-50 rounded-2xl border border-emerald-200 font-semibold">कोई भी कर्मचारी स्वीकृति के लिए लंबित नहीं है। ✓</div>`;
+        return;
+      }
+      box.innerHTML = list.map(u => `
+        <div class="p-4 rounded-2xl border bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="font-bold text-slate-900">${u.fullName} <span class="text-xs font-normal text-slate-500">(${u.mobile})</span></div>
+            <div class="text-xs text-slate-600">${u.district} / ${u.assembly} | ${u.post} | अनुभव: ${u.expYears || 0} वर्ष | ${u.eligibility || "-"}</div>
+          </div>
+          <div class="flex flex-wrap gap-2 no-print">
+            <button onclick="openUserModal('${u.mobile}')" class="bg-indigo-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg">विवरण देखें</button>
+            <button onclick="setUserStatus('${u.mobile}','APPROVED')" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">✓ Approve</button>
+            <button onclick="setUserStatus('${u.mobile}','REJECTED')" class="bg-rose-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">✕ Reject</button>
+          </div>
+        </div>
+      `).join("");
     }
 
     window.renderUsers = () => {
       const q = (document.getElementById("searchUser").value || "").toLowerCase();
-      const filtered = allUsers.filter(u =>
+      currentFilteredUsers = allUsers.filter(u => activeFilterFn(u) && (
         (u.fullName || "").toLowerCase().includes(q) ||
         (u.mobile || "").includes(q) ||
-        (u.district || "").toLowerCase().includes(q)
-      );
+        (u.district || "").toLowerCase().includes(q) ||
+        (u.assembly || "").toLowerCase().includes(q)
+      ));
+      document.getElementById("usersSubHeading").textContent = `फ़िल्टर: ${activeFilterLabel} | कुल रिकॉर्ड: ${currentFilteredUsers.length}`;
       const tb = document.getElementById("usersTbody");
-      if (filtered.length === 0) {
+      if (currentFilteredUsers.length === 0) {
         tb.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-slate-500">कोई कर्मचारी नहीं मिला।</td></tr>`;
         return;
       }
-      tb.innerHTML = filtered.map(u => `
+      tb.innerHTML = currentFilteredUsers.map(u => `
         <tr class="border-b hover:bg-slate-50">
-          <td class="p-2.5 font-bold">${u.fullName}</td>
+          <td class="p-2.5 font-bold"><button onclick="openUserModal('${u.mobile}')" class="text-indigo-900 hover:underline text-left">${u.fullName}</button></td>
           <td class="p-2.5">${u.mobile}</td>
           <td class="p-2.5">${u.district} / ${u.assembly}</td>
-          <td class="p-2.5">${u.post}</td>
-          <td class="p-2.5">${u.expYears} वर्ष | ${u.eligibility}</td>
-          <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.status==='APPROVED'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700'}">${u.status || 'PENDING'}</span></td>
+          <td class="p-2.5">${u.post}<div class="text-[10px] text-slate-500">${u.education || ""}</div></td>
+          <td class="p-2.5">${u.cpctStatus || "NA"} | ${u.expYears || 0} वर्ष<div class="text-[10px] font-semibold text-indigo-700">${u.eligibility || ""}</div></td>
+          <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.status==='APPROVED'?'bg-emerald-100 text-emerald-700':u.status==='REJECTED'?'bg-rose-100 text-rose-700':'bg-amber-100 text-amber-700'}">${u.status || 'PENDING'}</span></td>
           <td class="p-2.5 font-semibold">${u.role || 'user'}</td>
-          <td class="p-2.5 space-x-1 whitespace-nowrap">
-            <button onclick="approveUser('${u.mobile}')" class="bg-emerald-600 text-white px-2 py-1 rounded text-[10px]">Approve</button>
-            ${isSuper ? `<button onclick="toggleDistrictAdmin('${u.mobile}','${u.role}')" class="bg-indigo-700 text-white px-2 py-1 rounded text-[10px]">${u.role==='district_admin'?'हटाएँ एडमिन':'जिला एडमिन बनाएँ'}</button>` : ''}
+          <td class="p-2.5 space-x-1 whitespace-nowrap no-print">
+            <button onclick="openUserModal('${u.mobile}')" class="bg-slate-800 text-white px-2 py-1 rounded text-[10px]">देखें</button>
+            <button onclick="setUserStatus('${u.mobile}','APPROVED')" class="bg-emerald-600 text-white px-2 py-1 rounded text-[10px]">Approve</button>
+            ${isSuper ? `<button onclick="toggleDistrictAdmin('${u.mobile}','${u.role}')" class="bg-indigo-700 text-white px-2 py-1 rounded text-[10px]">${u.role==='district_admin'?'हटाएँ एडमिन':'जिला एडमिन'}</button>` : ''}
             ${isSuper ? `<button onclick="deleteUser('${u.mobile}')" class="bg-rose-600 text-white px-2 py-1 rounded text-[10px]">Delete</button>` : ''}
           </td>
         </tr>
       `).join("");
     };
 
-    window.approveUser = async (mobile) => {
-      await updateDoc(doc(db, "users", mobile), { status: "APPROVED" });
-      toast("कर्मचारी स्वीकृत हो गया!");
-      loadUsers();
+    window.openUserModal = (mobile) => {
+      const u = allUsers.find(x => x.mobile === mobile);
+      if (!u) return;
+      modalUserMobile = mobile;
+      document.getElementById("mUserName").textContent = u.fullName || "";
+      document.getElementById("mUserSub").textContent = `${u.post} | ${u.district} (${u.assembly})`;
+      document.getElementById("userModalBody").innerHTML = `
+        <div class="grid sm:grid-cols-2 gap-3 bg-slate-50 p-4 rounded-2xl border">
+          <div><b>मोबाइल:</b> ${u.mobile}</div>
+          <div><b>जन्मतिथि:</b> ${u.dob || "-"}</div>
+          <div><b>कार्यालय:</b> ${u.officeType || "-"}</div>
+          <div><b>नियुक्ति तिथि:</b> ${u.joiningDate || "-"}</div>
+          <div><b>कार्य अनुभव:</b> ${u.expYears || 0} वर्ष</div>
+          <div><b>पात्रता:</b> ${u.eligibility || "-"}</div>
+          <div><b>शिक्षा:</b> ${u.education || "-"}</div>
+          <div><b>तकनीकी योग्यता:</b> ${u.technicalQualification || "-"}</div>
+          <div><b>CPCT:</b> ${u.cpctStatus || "NA"} ${u.cpctScore && u.cpctScore!=="NA" ? "(" + u.cpctScore + ")" : ""}</div>
+          <div><b>स्थिति:</b> <b>${u.status || "PENDING"}</b></div>
+        </div>
+        ${u.orderUrl ? `<a href="${u.orderUrl}" target="_blank" class="inline-block bg-indigo-900 text-white text-xs font-bold px-4 py-2 rounded-xl no-print">📄 नियुक्ति आदेश खोलें ↗</a>` : ""}
+      `;
+      document.getElementById("mApproveBtn").onclick = () => { setUserStatus(mobile, "APPROVED"); closeUserModal(); };
+      document.getElementById("mRejectBtn").onclick = () => { setUserStatus(mobile, "REJECTED"); closeUserModal(); };
+      document.getElementById("userModal").classList.remove("hidden");
+    };
+    window.closeUserModal = () => document.getElementById("userModal").classList.add("hidden");
+    window.printModalUser = () => window.print();
+
+    window.setUserStatus = async (mobile, status) => {
+      await updateDoc(doc(db, "users", mobile), { status });
+      await bumpPortalMeta("membersV");
+      toast(`स्थिति अपडेट हुई: ${status}`);
+      loadAllData();
     };
 
     window.toggleDistrictAdmin = async (mobile, role) => {
       const next = role === "district_admin" ? "user" : "district_admin";
       await updateDoc(doc(db, "users", mobile), { role: next });
       toast("रोल अपडेट हो गया: " + next);
-      loadUsers();
+      loadAllData();
     };
 
     window.deleteUser = async (mobile) => {
       if (!confirm("क्या आप इस कर्मचारी का रिकॉर्ड हटाना चाहते हैं?")) return;
       await deleteDoc(doc(db, "users", mobile));
+      await bumpPortalMeta("membersV");
       toast("रिकॉर्ड हटा दिया गया।");
-      loadUsers();
+      loadAllData();
     };
 
+    // Documents
     async function loadDocs() {
       const box = document.getElementById("adminDocsList");
       const snap = await getDocs(collection(db, "documents"));
-      const rows = [];
+      allDocsCache = [];
       snap.forEach(d => {
         const x = { id: d.id, ...d.data() };
-        if (isSuper || x.district === session.district) rows.push(x);
+        if (isSuper || x.district === session.district) allDocsCache.push(x);
       });
-      if (rows.length === 0) {
-        box.innerHTML = `<div class="text-slate-500">कोई दस्तावेज़ नहीं मिला।</div>`;
-        return;
-      }
-      box.innerHTML = rows.map(r => `
+      if (allDocsCache.length === 0) { box.innerHTML = `<div class="text-slate-500">कोई दस्तावेज़ नहीं मिला।</div>`; return; }
+      box.innerHTML = allDocsCache.map(r => `
         <div class="flex flex-wrap items-center justify-between gap-2 p-3 border rounded-xl bg-slate-50">
-          <div>
-            <div class="font-bold">${r.title} — ${r.fullName || r.mobile}</div>
-            <div class="text-xs text-slate-500">${r.district} | ${r.uploadedAt || ""}</div>
-          </div>
-          <div class="flex gap-2">
+          <div><div class="font-bold">${r.title} — ${r.fullName || r.mobile}</div><div class="text-xs text-slate-500">${r.district} | ${r.uploadedAt || ""}</div></div>
+          <div class="flex gap-2 no-print">
             <a href="${r.url}" target="_blank" class="bg-indigo-900 text-white text-xs px-3 py-1.5 rounded-lg">देखें</a>
-            <button onclick="deleteDocItem('${r.id}','${r.fileId}','${r.district}')" class="bg-rose-600 text-white text-xs px-3 py-1.5 rounded-lg">हटाएँ</button>
+            <button onclick="deleteDocItem('${r.id}','${r.fileId}')" class="bg-rose-600 text-white text-xs px-3 py-1.5 rounded-lg">हटाएँ</button>
           </div>
         </div>
       `).join("");
     }
 
-    window.deleteDocItem = async (docId, fileId, district) => {
+    window.deleteDocItem = async (docId, fileId) => {
       if (!confirm("क्या आप यह दस्तावेज़ हटाना चाहते हैं?")) return;
       try {
-        await fetch(GOOGLE_DRIVE_UPLOAD_URL, {
+        await fetch(FILE_SERVICE_URL, {
           method: "POST",
           body: JSON.stringify({ action: "delete", role: session.role, district: session.district, fileId })
         });
         await deleteDoc(doc(db, "documents", docId));
         toast("दस्तावेज़ हटा दिया गया।");
         loadDocs();
-      } catch (e) {
-        toast("त्रुटि: " + e.message, false);
-      }
+      } catch (e) { toast("त्रुटि: " + e.message, false); }
     };
 
+    // Notices
     window.addNotice = async (e) => {
       e.preventDefault();
       await addDoc(collection(db, "notices"), {
@@ -274,6 +602,7 @@
         date: new Date().toLocaleDateString("hi-IN"),
         createdAt: new Date().toISOString()
       });
+      await bumpPortalMeta("noticesV");
       e.target.reset();
       toast("सूचना प्रकाशित हो गई!");
       loadNotices();
@@ -281,25 +610,23 @@
 
     async function loadNotices() {
       const snap = await getDocs(collection(db, "notices"));
-      const rows = [];
-      snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+      const rows = []; snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
       document.getElementById("adminNoticesList").innerHTML = rows.map(n => `
-        <div class="bg-white p-4 rounded-xl border flex justify-between items-start gap-3">
-          <div>
-            <div class="font-bold">${n.title}</div>
-            <div class="text-xs text-slate-600">${n.body}</div>
-          </div>
-          <button onclick="deleteNotice('${n.id}')" class="bg-rose-600 text-white text-xs px-3 py-1 rounded-lg">हटाएँ</button>
+        <div class="bg-white p-4 rounded-2xl border flex justify-between items-start gap-3">
+          <div><div class="font-bold">${n.title}</div><div class="text-xs text-slate-600">${n.body}</div></div>
+          <button onclick="deleteNotice('${n.id}')" class="no-print bg-rose-600 text-white text-xs px-3 py-1 rounded-lg">हटाएँ</button>
         </div>
       `).join("") || `<div class="text-sm text-slate-500">कोई सूचना नहीं है।</div>`;
     }
 
     window.deleteNotice = async (id) => {
       await deleteDoc(doc(db, "notices", id));
+      await bumpPortalMeta("noticesV");
       toast("सूचना हटाई गई।");
       loadNotices();
     };
 
+    // Gallery
     window.uploadGalleryPhoto = async (e) => {
       e.preventDefault();
       const title = document.getElementById("gTitle").value.trim();
@@ -307,84 +634,133 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = async () => {
-        const res = await fetch(GOOGLE_DRIVE_UPLOAD_URL, {
+        const res = await fetch(FILE_SERVICE_URL, {
           method: "POST",
           body: JSON.stringify({
-            action: "upload",
-            role: session.role,
-            mobile: session.mobile,
-            district: "GALLERY",
-            docType: "GALLERY",
+            action: "upload", role: session.role, mobile: session.mobile,
+            district: "GALLERY", docType: "GALLERY",
             fileName: `GALLERY_${Date.now()}_${file.name}`,
-            mimeType: file.type,
-            base64: reader.result.split(",")[1]
+            mimeType: file.type, base64: reader.result.split(",")[1]
           })
         });
         const data = await res.json();
         if (data.status === "success") {
-          const url = `https://drive.google.com/uc?export=view&id=${data.fileId}`;
+          const url = `https://drive.google.com/thumbnail?id=${data.fileId}&sz=w600`;
           await addDoc(collection(db, "gallery"), { title, url, fileId: data.fileId, date: new Date().toLocaleDateString("hi-IN"), createdAt: new Date().toISOString() });
+          await bumpPortalMeta("galleryV");
           toast("फ़ोटो गैलरी में जुड़ गई!");
           e.target.reset();
           loadGallery();
-        } else {
-          toast("अपलोड त्रुटि: " + data.message, false);
-        }
+        } else toast("अपलोड त्रुटि।", false);
       };
       reader.readAsDataURL(file);
     };
 
     async function loadGallery() {
       const snap = await getDocs(collection(db, "gallery"));
-      const rows = [];
-      snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+      const rows = []; snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
       document.getElementById("adminGalleryList").innerHTML = rows.map(p => `
-        <div class="bg-white rounded-xl border overflow-hidden">
+        <div class="bg-white rounded-2xl border overflow-hidden">
           <img src="${p.url}" class="w-full h-36 object-cover" />
-          <div class="p-2 flex justify-between items-center text-xs">
-            <span class="font-bold truncate">${p.title}</span>
-            <button onclick="deleteGallery('${p.id}')" class="text-rose-600 font-bold">हटाएँ</button>
-          </div>
+          <div class="p-2 flex justify-between items-center text-xs"><span class="font-bold truncate">${p.title}</span><button onclick="deleteGallery('${p.id}')" class="no-print text-rose-600 font-bold">हटाएँ</button></div>
         </div>
       `).join("");
     }
 
     window.deleteGallery = async (id) => {
       await deleteDoc(doc(db, "gallery", id));
+      await bumpPortalMeta("galleryV");
       toast("फ़ोटो हटाई गई।");
       loadGallery();
     };
 
+    // Donations
     async function loadDonations() {
       const snap = await getDocs(collection(db, "donations"));
-      let total = 0;
-      const rows = [];
+      let total = 0; allDonationsCache = [];
       snap.forEach(d => {
-        const x = d.data();
+        const x = { id: d.id, ...d.data() };
         if (isSuper || x.district === session.district) {
           total += Number(x.amount || 0);
-          rows.push(x);
+          allDonationsCache.push(x);
         }
       });
       document.getElementById("adminDonationsList").innerHTML =
         `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 font-bold text-emerald-800 mb-3">कुल डोनेशन: ₹${total}</div>` +
-        (rows.map(r => `
-          <div class="p-3 rounded-xl border bg-slate-50 flex justify-between text-xs">
-            <div><b>${r.fullName}</b> (${r.mobile} | ${r.district}) — ${r.date}</div>
-            <div class="font-bold text-emerald-700">₹${r.amount} (${r.mode} | ${r.ref})</div>
+        (allDonationsCache.map(r => `
+          <div class="p-3 rounded-xl border bg-slate-50 flex flex-wrap justify-between items-center gap-2 text-xs">
+            <div><b>${r.fullName}</b> (${r.mobile} | ${r.district}) — ${r.date} | UTR: <b>${r.ref}</b></div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-emerald-700">₹${r.amount}</span>
+              ${r.screenshotUrl ? `<a href="${r.screenshotUrl}" target="_blank" class="no-print bg-indigo-900 text-white px-2.5 py-1 rounded-lg">स्क्रीनशॉट</a>` : ""}
+              <button onclick="verifyDonation('${r.id}','VERIFIED')" class="no-print bg-emerald-600 text-white px-2 py-1 rounded-lg">Verify</button>
+              <button onclick="verifyDonation('${r.id}','REJECTED')" class="no-print bg-rose-600 text-white px-2 py-1 rounded-lg">Reject</button>
+            </div>
           </div>
         `).join("") || `<div class="text-slate-500">कोई डोनेशन रिकॉर्ड नहीं है।</div>`);
     }
 
+    window.verifyDonation = async (id, status) => {
+      await updateDoc(doc(db, "donations", id), { status });
+      toast(`डोनेशन स्थिति: ${status}`);
+      loadDonations();
+    };
+
+    // CSV Download Helper
+    function downloadCSV(filename, headers, rows) {
+      const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const csv = [headers.map(esc).join(","), ...rows.map(r => r.map(esc).join(","))].join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    window.exportCurrentSummaryCSV = () => {
+      downloadCSV(`summary_${currentSummaryKey}.csv`, ["Category", "Total", "Approved", "Pending", "Eligible"], currentSummaryRows.map(r => [r.label, r.total, r.approved, r.pending, r.eligible]));
+    };
+    window.exportUsersCSV = (arr, name) => {
+      downloadCSV(name, ["Name", "Mobile", "District", "Assembly", "Office", "Post", "Education", "CPCT", "ExpYears", "Eligibility", "Status", "Role"], arr.map(u => [u.fullName, u.mobile, u.district, u.assembly, u.officeType, u.post, u.education, u.cpctStatus, u.expYears, u.eligibility, u.status, u.role]));
+    };
+    window.exportDocsCSV = () => {
+      downloadCSV("documents.csv", ["Title", "Name", "Mobile", "District", "URL", "UploadedAt"], allDocsCache.map(d => [d.title, d.fullName, d.mobile, d.district, d.url, d.uploadedAt]));
+    };
+    window.exportDonationsCSV = () => {
+      downloadCSV("donations.csv", ["Name", "Mobile", "District", "Amount", "Mode", "UTR", "Status", "Date"], allDonationsCache.map(d => [d.fullName, d.mobile, d.district, d.amount, d.mode, d.ref, d.status, d.date]));
+    };
+
+    // Full JSON Backup
+    window.downloadFullBackup = async () => {
+      try {
+        toast("बैकअप तैयार हो रहा है...");
+        const cols = isSuper ? ["users", "documents", "donations", "notices", "gallery", "contact_messages"] : ["users", "documents", "donations"];
+        const backup = { exportedAt: new Date().toISOString(), role: session.role, district: session.district };
+        for (const c of cols) {
+          const snap = await getDocs(collection(db, c));
+          backup[c] = [];
+          snap.forEach(d => {
+            const x = { id: d.id, ...d.data() };
+            if (isSuper || !x.district || x.district === session.district) backup[c].push(x);
+          });
+        }
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `mp_nirvachan_backup_${new Date().toISOString().slice(0,10)}.json`;
+        a.click();
+        toast("बैकअप डाउनलोड हो गया!");
+      } catch (e) { toast("बैकअप त्रुटि: " + e.message, false); }
+    };
+
     window.changeSuperAdminPass = async (e) => {
       e.preventDefault();
-      const np = document.getElementById("newAdminPass").value;
-      await setDoc(doc(db, "settings", "superadmin"), { password: np }, { merge: true });
+      await setDoc(doc(db, "settings", "superadmin"), { password: document.getElementById("newAdminPass").value }, { merge: true });
       e.target.reset();
       toast("सुपर एडमिन पासवर्ड बदल दिया गया!");
     };
 
-    loadUsers();
+    loadAllData();
   </script>
 </body>
 </html>
