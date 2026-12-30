@@ -1443,7 +1443,7 @@
     // 1. पहले चेक करें कि यह UTR नंबर पहले से सेव तो नहीं है
     const dupSnap = await getDocs(query(collection(db, "donations"), where("ref", "==", utrRef)));
     if (!dupSnap.empty) {
-      toast("यह UTR नंबर पहले ही सबमिट किया जा चुका है!", "error");
+      toast("सही UTR नंबर दर्ज करें।", "error");
       return;
     }
 
