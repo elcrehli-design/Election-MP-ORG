@@ -45,18 +45,132 @@
   <div id="userModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border">
       <div class="hero-bar text-white p-5 flex items-center justify-between">
-        <div>
-          <h3 id="mUserName" class="text-lg font-extrabold">कर्मचारी विवरण</h3>
-          <p id="mUserSub" class="text-xs text-emerald-300"></p>
+        <div class="flex items-center gap-3">
+          <img id="mUserPhoto" src="https://via.placeholder.com/80?text=U" class="w-12 h-12 rounded-full object-cover border-2 border-amber-400 bg-slate-200" />
+          <div>
+            <h3 id="mUserName" class="text-lg font-extrabold">कर्मचारी विवरण</h3>
+            <p id="mUserSub" class="text-xs text-emerald-300"></p>
+          </div>
         </div>
         <button onclick="closeUserModal()" class="no-print bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-lg text-xs font-bold">बंद करें ✕</button>
       </div>
       <div id="userModalBody" class="p-6 space-y-4 text-sm"></div>
       <div class="p-4 bg-slate-50 border-t flex flex-wrap justify-end gap-2 no-print">
-        <button onclick="printModalUser()" class="bg-indigo-900 text-white text-xs font-bold px-4 py-2 rounded-xl">🖨 प्रिंट विवरण</button>
+        <button onclick="printModalUser()" class="bg-indigo-900 text-white text-xs font-bold px-4 py-2 rounded-xl">🖨 प्रिंट</button>
+        <button id="mEditBtn" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-4 py-2 rounded-xl">✎ डेटा सुधारें</button>
         <button id="mApproveBtn" class="bg-emerald-600 text-white text-xs font-bold px-4 py-2 rounded-xl">✓ Approve</button>
         <button id="mRejectBtn" class="bg-rose-600 text-white text-xs font-bold px-4 py-2 rounded-xl">✕ Reject</button>
+        <button id="mBlockBtn" class="hidden bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-xl">🚫 Block</button>
+        <button id="mDeleteBtn" class="hidden bg-red-700 text-white text-xs font-bold px-4 py-2 rounded-xl">🗑 Delete</button>
       </div>
+    </div>
+  </div>
+
+  <!-- FULL EDIT USER MODAL -->
+  <div id="editUserModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto border">
+      <div class="hero-bar text-white p-5 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold">कर्मचारी का पूरा डेटा सुधारें (Edit Employee)</h3>
+          <p id="editModalSub" class="text-xs text-emerald-300"></p>
+        </div>
+        <button onclick="closeEditModal()" class="bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-lg text-xs font-bold">बंद करें ✕</button>
+      </div>
+      <form onsubmit="saveEditedUser(event)" class="p-6 space-y-4 text-xs">
+        <input type="hidden" id="editOrigMobile" />
+        <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block font-bold mb-1">पूरा नाम</label>
+            <input id="editFullName" type="text" required class="w-full border rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">जन्मतिथि (DD/MM/YYYY)</label>
+            <input id="editDob" type="text" class="w-full border rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">जिला</label>
+            <input id="editDistrict" type="text" required class="w-full border rounded-xl px-3 py-2 uppercase" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">विधानसभा</label>
+            <input id="editAssembly" type="text" required class="w-full border rounded-xl px-3 py-2 uppercase" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">कार्यालय का प्रकार</label>
+            <select id="editOffice" class="w-full border rounded-xl px-3 py-2 bg-white">
+              <option value="DISTRICT_ELECTION">DISTRICT_ELECTION</option>
+              <option value="ERO">ERO</option>
+              <option value="AERO">AERO</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">पद</label>
+            <select id="editPost" class="w-full border rounded-xl px-3 py-2 bg-white">
+              <option value="ASSISTANT PROGRAMMER">ASSISTANT PROGRAMMER</option>
+              <option value="DATA ENTRY OPERATOR">DATA ENTRY OPERATOR</option>
+              <option value="PEON">PEON</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">नियुक्ति तिथि</label>
+            <input id="editJoinDate" type="date" class="w-full border rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">अनुभव (वर्ष)</label>
+            <input id="editExpYears" type="text" class="w-full border rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">शैक्षणिक योग्यता</label>
+            <select id="editEducation" class="w-full border rounded-xl px-3 py-2 bg-white">
+              <option value="GRADUATE">GRADUATE</option>
+              <option value="POST GRADUATE">POST GRADUATE</option>
+              <option value="12TH">12TH</option>
+              <option value="10TH">10TH</option>
+              <option value="8TH">8TH</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">तकनीकी योग्यता</label>
+            <input id="editTech" type="text" class="w-full border rounded-xl px-3 py-2 uppercase" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">CPCT स्थिति</label>
+            <select id="editCpctStatus" class="w-full border rounded-xl px-3 py-2 bg-white">
+              <option value="YES">YES</option>
+              <option value="NO">NO</option>
+              <option value="NA">NA</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">CPCT स्कोर</label>
+            <input id="editCpctScore" type="text" class="w-full border rounded-xl px-3 py-2 uppercase" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">CPCT तिथि</label>
+            <input id="editCpctDate" type="text" class="w-full border rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">पात्रता</label>
+            <select id="editEligibility" class="w-full border rounded-xl px-3 py-2 bg-white">
+              <option value="ELIGIBLE">ELIGIBLE</option>
+              <option value="NOT ELIGIBLE">NOT ELIGIBLE</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">स्थिति (Status)</label>
+            <select id="editStatus" class="w-full border rounded-xl px-3 py-2 bg-white">
+              <option value="PENDING">PENDING</option>
+              <option value="APPROVED">APPROVED</option>
+              <option value="REJECTED">REJECTED</option>
+              <option value="BLOCKED">BLOCKED</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t">
+          <button type="button" onclick="closeEditModal()" class="bg-slate-200 px-4 py-2 rounded-xl font-bold">रद्द करें</button>
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-xl font-bold">बदलाव सेव करें</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -78,29 +192,37 @@
 
     <!-- 1. SUMMARY & ANALYTICS TAB -->
     <section id="tab-summary" class="space-y-6">
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
         <div onclick="filterAndShowUsers('ALL','सभी कर्मचारी')" class="cursor-pointer bg-gradient-to-br from-slate-900 to-indigo-900 text-white p-4 rounded-2xl shadow hover:scale-[1.02] transition">
           <div class="text-[11px] text-indigo-200 font-semibold">कुल कर्मचारी</div>
           <div id="kpiTotal" class="text-2xl font-extrabold mt-1">0</div>
         </div>
         <div onclick="filterAndShowUsers('APPROVED','स्वीकृत कर्मचारी')" class="cursor-pointer bg-gradient-to-br from-emerald-600 to-teal-600 text-white p-4 rounded-2xl shadow hover:scale-[1.02] transition">
-          <div class="text-[11px] text-emerald-100 font-semibold">स्वीकृत (Approved)</div>
+          <div class="text-[11px] text-emerald-100 font-semibold">स्वीकृत</div>
           <div id="kpiApproved" class="text-2xl font-extrabold mt-1">0</div>
         </div>
         <div onclick="filterAndShowUsers('PENDING','लंबित कर्मचारी')" class="cursor-pointer bg-gradient-to-br from-amber-500 to-orange-500 text-white p-4 rounded-2xl shadow hover:scale-[1.02] transition">
-          <div class="text-[11px] text-amber-100 font-semibold">लंबित (Pending)</div>
+          <div class="text-[11px] text-amber-100 font-semibold">लंबित</div>
           <div id="kpiPending" class="text-2xl font-extrabold mt-1">0</div>
+        </div>
+        <div onclick="filterAndShowUsers('BLOCKED','ब्लॉक कर्मचारी')" class="cursor-pointer bg-gradient-to-br from-slate-700 to-slate-900 text-white p-4 rounded-2xl shadow hover:scale-[1.02] transition">
+          <div class="text-[11px] text-slate-300 font-semibold">ब्लॉक (Blocked)</div>
+          <div id="kpiBlocked" class="text-2xl font-extrabold mt-1">0</div>
         </div>
         <div onclick="filterAndShowUsers('ELIGIBLE','पात्र कर्मचारी')" class="cursor-pointer bg-gradient-to-br from-blue-600 to-cyan-600 text-white p-4 rounded-2xl shadow hover:scale-[1.02] transition">
           <div class="text-[11px] text-blue-100 font-semibold">पात्र (Eligible)</div>
           <div id="kpiEligible" class="text-2xl font-extrabold mt-1">0</div>
         </div>
+        <div onclick="filterAndShowUsers('NOT_ELIGIBLE','अपात्र कर्मचारी')" class="cursor-pointer bg-gradient-to-br from-red-600 to-rose-600 text-white p-4 rounded-2xl shadow hover:scale-[1.02] transition">
+          <div class="text-[11px] text-rose-100 font-semibold">अपात्र (Not Elig.)</div>
+          <div id="kpiNotEligible" class="text-2xl font-extrabold mt-1">0</div>
+        </div>
         <div onclick="filterAndShowUsers('CPCT_YES','CPCT उत्तीर्ण')" class="cursor-pointer bg-gradient-to-br from-purple-600 to-fuchsia-600 text-white p-4 rounded-2xl shadow hover:scale-[1.02] transition">
           <div class="text-[11px] text-purple-100 font-semibold">CPCT उत्तीर्ण</div>
           <div id="kpiCpct" class="text-2xl font-extrabold mt-1">0</div>
         </div>
-        <div onclick="switchTab('donations')" class="cursor-pointer bg-gradient-to-br from-rose-600 to-pink-600 text-white p-4 rounded-2xl shadow hover:scale-[1.02] transition">
-          <div class="text-[11px] text-rose-100 font-semibold">कुल डोनेशन</div>
+        <div onclick="switchTab('donations')" class="cursor-pointer bg-gradient-to-br from-emerald-700 to-green-600 text-white p-4 rounded-2xl shadow hover:scale-[1.02] transition">
+          <div class="text-[11px] text-emerald-100 font-semibold">वेरीफाई डोनेशन</div>
           <div id="kpiDonTotal" class="text-xl font-extrabold mt-1">₹0</div>
         </div>
       </div>
@@ -116,6 +238,7 @@
         <div class="flex flex-wrap gap-2 no-print" id="summaryCategoryBtns">
           <button onclick="renderSummary('district')" id="sc-district" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-900 text-white">जिलावार</button>
           <button onclick="renderSummary('assembly')" id="sc-assembly" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">विधानसभावार</button>
+          <button onclick="renderSummary('office')" id="sc-office" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">ऑफिस अनुसार</button>
           <button onclick="renderSummary('post')" id="sc-post" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">पदवार</button>
           <button onclick="renderSummary('education')" id="sc-education" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">योग्यता अनुसार</button>
           <button onclick="renderSummary('cpct')" id="sc-cpct" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">CPCT अनुसार</button>
@@ -131,6 +254,7 @@
                 <th class="p-3 text-center text-emerald-700">Approved</th>
                 <th class="p-3 text-center text-amber-700">Pending</th>
                 <th class="p-3 text-center text-blue-700">Eligible</th>
+                <th class="p-3 text-center text-rose-700">Not Eligible</th>
                 <th class="p-3 text-center no-print">देखें</th>
               </tr>
             </thead>
@@ -140,23 +264,31 @@
       </div>
     </section>
 
-    <!-- 2. DISTRICT-WISE FULL DETAILED REPORT TAB (ALL FORM COLUMNS + COUNTS) -->
+    <!-- 2. DISTRICT-WISE FULL DETAILED REPORT (ASSEMBLY & OFFICE FILTERS + 20/PAGE) -->
     <section id="tab-districtDetail" class="hidden space-y-5 print-card">
       <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="font-extrabold text-lg text-slate-900">प्रत्येक जिले का विस्तृत विवरण एवं संख्या (सभी फ़ॉर्म कॉलम सहित)</h2>
-            <p class="text-xs text-slate-500">जिला चुनें और उस जिले के सभी कर्मचारियों की पूरी जानकारी व संख्या देखें।</p>
+            <h2 class="font-extrabold text-lg text-slate-900">प्रत्येक जिले का विस्तृत विवरण (विधानसभा व ऑफिस वार)</h2>
+            <p class="text-xs text-slate-500">जिला, विधानसभा और कार्यालय के हिसाब से फ़िल्टर करें।</p>
           </div>
           <div class="flex flex-wrap gap-2 no-print">
-            <select id="districtDetailSelect" onchange="renderDistrictDetail()" class="border rounded-xl px-3 py-2 text-xs font-bold bg-white"></select>
-            <button onclick="exportDistrictDetailCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl">⬇ जिला Excel/CSV</button>
+            <select id="districtDetailSelect" onchange="onDistrictFilterChange()" class="border rounded-xl px-3 py-2 text-xs font-bold bg-white"></select>
+            <select id="districtAssemblySelect" onchange="resetDistrictPageAndRender()" class="border rounded-xl px-3 py-2 text-xs font-bold bg-white">
+              <option value="ALL">सभी विधानसभा (All AC)</option>
+            </select>
+            <select id="districtOfficeSelect" onchange="resetDistrictPageAndRender()" class="border rounded-xl px-3 py-2 text-xs font-bold bg-white">
+              <option value="ALL">सभी ऑफिस (All Offices)</option>
+              <option value="DISTRICT_ELECTION">जिला निर्वाचन कार्यालय</option>
+              <option value="ERO">ERO कार्यालय</option>
+              <option value="AERO">AERO कार्यालय</option>
+            </select>
+            <button onclick="exportDistrictDetailCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl">⬇ Excel/CSV</button>
             <button onclick="window.print()" class="bg-indigo-900 hover:bg-indigo-800 text-white text-xs font-bold px-3 py-2 rounded-xl">🖨 प्रिंट</button>
           </div>
         </div>
 
-        <!-- District Summary Cards -->
-        <div id="districtStatsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+        <div id="districtStatsGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3"></div>
 
         <!-- Full Columns Table -->
         <div class="overflow-x-auto border rounded-2xl">
@@ -164,6 +296,7 @@
             <thead>
               <tr class="bg-slate-900 text-white">
                 <th class="p-2.5">क्र.</th>
+                <th class="p-2.5">फ़ोटो</th>
                 <th class="p-2.5">पूरा नाम</th>
                 <th class="p-2.5">मोबाइल</th>
                 <th class="p-2.5">जन्मतिथि</th>
@@ -172,20 +305,22 @@
                 <th class="p-2.5">कार्यालय</th>
                 <th class="p-2.5">पद</th>
                 <th class="p-2.5">नियुक्ति तिथि</th>
-                <th class="p-2.5">अनुभव (वर्ष)</th>
+                <th class="p-2.5">अनुभव</th>
                 <th class="p-2.5">शिक्षा</th>
-                <th class="p-2.5">तकनीकी योग्यता</th>
+                <th class="p-2.5">तकनीकी</th>
                 <th class="p-2.5">CPCT</th>
-                <th class="p-2.5">CPCT स्कोर</th>
-                <th class="p-2.5">CPCT तिथि</th>
+                <th class="p-2.5">स्कोर</th>
+                <th class="p-2.5">तिथि</th>
                 <th class="p-2.5">पात्रता</th>
                 <th class="p-2.5">स्थिति</th>
-                <th class="p-2.5">रोल</th>
+                <th class="p-2.5 no-print">एक्शन</th>
               </tr>
             </thead>
             <tbody id="districtDetailTbody"></tbody>
           </table>
         </div>
+        <!-- District Detail Pagination -->
+        <div id="districtPagination" class="flex flex-wrap items-center justify-between gap-2 text-xs no-print"></div>
       </div>
     </section>
 
@@ -194,7 +329,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="font-extrabold text-lg text-slate-900">जिला एडमिन की अलग सूची (District Admins)</h2>
-          <p class="text-xs text-slate-500">यहाँ केवल नियुक्त जिला एडमिन दिखाई देते हैं। सुपर एडमिन इन्हें यहाँ से हटा भी सकता है।</p>
+          <p class="text-xs text-slate-500">सुपर एडमिन इन्हें यहाँ से हटा या उनके जिले का डेटा देख सकता है।</p>
         </div>
         <button onclick="exportUsersCSV(getDistrictAdmins(), 'district_admins.csv')" class="no-print bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl">⬇ CSV डाउनलोड</button>
       </div>
@@ -203,6 +338,7 @@
           <thead>
             <tr class="bg-indigo-950 text-white">
               <th class="p-3">क्र.</th>
+              <th class="p-3">फ़ोटो</th>
               <th class="p-3">जिला</th>
               <th class="p-3">नाम</th>
               <th class="p-3">मोबाइल</th>
@@ -222,14 +358,14 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="font-extrabold text-lg text-slate-900">अलग स्वीकृति कतार (Pending Approvals)</h2>
-          <p class="text-xs text-slate-500">यहाँ से लंबित कर्मचारियों का विवरण देखकर Approve या Reject करें।</p>
+          <p class="text-xs text-slate-500">लंबित कर्मचारियों का विवरण व फ़ोटो देखकर Approve, Reject या Edit करें।</p>
         </div>
         <button onclick="exportUsersCSV(getPendingUsers(), 'pending_approvals.csv')" class="no-print bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl">⬇ CSV डाउनलोड</button>
       </div>
       <div id="approvalsList" class="space-y-3"></div>
     </section>
 
-    <!-- 5. ALL USERS TABLE -->
+    <!-- 5. ALL USERS TABLE (20 PER PAGE PAGINATION) -->
     <section id="tab-users" class="hidden bg-white rounded-3xl border shadow-sm p-5 space-y-4 print-card">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -237,7 +373,7 @@
           <p id="usersSubHeading" class="text-xs text-slate-500"></p>
         </div>
         <div class="flex flex-wrap gap-2 no-print">
-          <input id="searchUser" oninput="renderUsers()" type="text" placeholder="नाम, मोबाइल, जिला खोजें..." class="border rounded-xl px-3 py-1.5 text-sm w-56" />
+          <input id="searchUser" oninput="usersPage=1;renderUsers()" type="text" placeholder="नाम, मोबाइल, जिला खोजें..." class="border rounded-xl px-3 py-1.5 text-sm w-56" />
           <button onclick="resetUserFilter()" class="bg-slate-200 hover:bg-slate-300 text-xs font-bold px-3 py-1.5 rounded-xl">फ़िल्टर हटाएँ</button>
           <button onclick="exportUsersCSV(currentFilteredUsers, 'employees_list.csv')" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl">⬇ CSV/Excel</button>
           <button onclick="window.print()" class="bg-indigo-900 text-white text-xs font-bold px-3 py-1.5 rounded-xl">🖨 प्रिंट</button>
@@ -247,6 +383,7 @@
         <table class="w-full text-xs text-left border-collapse">
           <thead>
             <tr class="bg-slate-100 text-slate-700 border-b">
+              <th class="p-2.5">फ़ोटो</th>
               <th class="p-2.5">नाम</th>
               <th class="p-2.5">मोबाइल</th>
               <th class="p-2.5">जिला / विधानसभा</th>
@@ -257,9 +394,11 @@
               <th class="p-2.5 no-print">एक्शन</th>
             </tr>
           </thead>
-          <tbody id="usersTbody"><tr><td colspan="8" class="p-4 text-center">लोड हो रहा है...</td></tr></tbody>
+          <tbody id="usersTbody"><tr><td colspan="9" class="p-4 text-center">लोड हो रहा है...</td></tr></tbody>
         </table>
       </div>
+      <!-- Users Pagination -->
+      <div id="usersPagination" class="flex flex-wrap items-center justify-between gap-2 text-xs no-print"></div>
     </section>
 
     <!-- 6. DOCUMENTS TAB -->
@@ -298,12 +437,12 @@
       <div id="adminGalleryList" class="grid sm:grid-cols-2 md:grid-cols-4 gap-4"></div>
     </section>
 
-    <!-- 9. DONATIONS TAB (COLOR-CODED BY STATUS) -->
+    <!-- 9. DONATIONS TAB (ONLY VERIFIED COUNTED IN TOTAL + DELETE BUTTON) -->
     <section id="tab-donations" class="hidden bg-white rounded-3xl border shadow-sm p-5 space-y-4 print-card">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="font-extrabold text-lg text-slate-900">डोनेशन रिकॉर्ड एवं सत्यापन</h2>
-          <p class="text-xs text-slate-500">हर भुगतान स्थिति अलग रंग में दिखाई देती है: <span class="text-emerald-700 font-bold">हरा = Verified</span>, <span class="text-amber-700 font-bold">पीला = Pending</span>, <span class="text-rose-700 font-bold">लाल = Rejected</span></p>
+          <p class="text-xs text-slate-500">कुल अमाउंट में केवल <span class="text-emerald-700 font-bold">✓ VERIFIED</span> राशि ही जुड़ती है।</p>
         </div>
         <button onclick="exportDonationsCSV()" class="no-print bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl">⬇ CSV डाउनलोड</button>
       </div>
@@ -316,7 +455,7 @@
       <div id="adminDonationsList" class="space-y-2.5 text-sm">लोड हो रहा है...</div>
     </section>
 
-    <!-- 10. SUPER ADMIN ONLY: PASSWORD SETTINGS (OLD PASSWORD REQUIRED) -->
+    <!-- 10. SUPER ADMIN ONLY: PASSWORD SETTINGS -->
     <section id="tab-settings" class="hidden bg-white rounded-3xl border shadow-sm p-6 max-w-md space-y-4">
       <div>
         <h2 class="font-extrabold text-lg text-slate-900">सुपर एडमिन पासवर्ड बदलें</h2>
@@ -360,6 +499,7 @@
     };
 
     const FILE_SERVICE_URL = "https://script.google.com/macros/s/AKfycbw4uitdsT_iiz7e_DGdGxRMRwsB3kAey-z4cdiAFhy2NENcllMItlleWJwbe7A1R59Q/exec";
+    const PAGE_SIZE = 20;
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
@@ -380,6 +520,8 @@
 
     let allUsers = [];
     let currentFilteredUsers = [];
+    let usersPage = 1;
+    let districtPage = 1;
     let activeFilterFn = () => true;
     let activeFilterLabel = "सभी कर्मचारी";
     let currentSummaryKey = isSuper ? "district" : "assembly";
@@ -388,6 +530,13 @@
     let allDonationsCache = [];
     let currentDonationFilter = "ALL";
     let currentDistrictDetailRows = [];
+
+    function userThumb(urlOrId) {
+      if (!urlOrId) return "https://via.placeholder.com/60?text=U";
+      const match = String(urlOrId).match(/[?&]id=([a-zA-Z0-9_-]+)/) || String(urlOrId).match(/\/d\/([a-zA-Z0-9_-]+)/);
+      const id = match ? match[1] : "";
+      return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w200` : urlOrId;
+    }
 
     window.toast = (msg, ok = true) => {
       const el = document.getElementById("toast");
@@ -431,19 +580,20 @@
       if (tab === "donations") loadDonations();
     };
 
-    function getPendingUsers() {
-      return allUsers.filter(u => (u.status || "PENDING") === "PENDING");
-    }
-
-    function getDistrictAdmins() {
-      return allUsers.filter(u => u.role === "district_admin");
-    }
-
+    function getPendingUsers() { return allUsers.filter(u => (u.status || "PENDING") === "PENDING"); }
+    function getDistrictAdmins() { return allUsers.filter(u => u.role === "district_admin"); }
     function expBucket(exp) {
       const n = parseFloat(exp || 0);
       if (n >= 5) return "5 वर्ष या अधिक";
       if (n >= 2) return "2 से 5 वर्ष";
       return "2 वर्ष से कम";
+    }
+
+    function updateVerifiedDonationKPI() {
+      const verifiedSum = allDonationsCache
+        .filter(d => d.status === "VERIFIED")
+        .reduce((acc, d) => acc + Number(d.amount || 0), 0);
+      document.getElementById("kpiDonTotal").textContent = "₹" + verifiedSum;
     }
 
     async function loadAllData() {
@@ -457,31 +607,29 @@
         if (isSuper || u.district === session.district) allUsers.push(u);
       });
       allDonationsCache = [];
-      let donTotal = 0;
       dSnap.forEach(d => {
         const x = { id: d.id, ...d.data() };
-        if (isSuper || x.district === session.district) {
-          donTotal += Number(x.amount || 0);
-          allDonationsCache.push(x);
-        }
+        if (isSuper || x.district === session.district) allDonationsCache.push(x);
       });
 
       document.getElementById("kpiTotal").textContent = allUsers.length;
       document.getElementById("kpiApproved").textContent = allUsers.filter(u => u.status === "APPROVED").length;
       document.getElementById("kpiPending").textContent = getPendingUsers().length;
+      document.getElementById("kpiBlocked").textContent = allUsers.filter(u => u.status === "BLOCKED").length;
       document.getElementById("pendingBadge").textContent = getPendingUsers().length;
       document.getElementById("distAdminBadge").textContent = getDistrictAdmins().length;
       document.getElementById("kpiEligible").textContent = allUsers.filter(u => u.eligibility === "ELIGIBLE").length;
+      document.getElementById("kpiNotEligible").textContent = allUsers.filter(u => u.eligibility !== "ELIGIBLE").length;
       document.getElementById("kpiCpct").textContent = allUsers.filter(u => u.cpctStatus === "YES").length;
-      document.getElementById("kpiDonTotal").textContent = "₹" + donTotal;
+      updateVerifiedDonationKPI();
 
-      // Populate district dropdown for District Detail Report
       const sel = document.getElementById("districtDetailSelect");
       const prevVal = sel.value;
       const distList = [...new Set(allUsers.map(u => u.district).filter(Boolean))].sort();
       sel.innerHTML = (isSuper ? `<option value="ALL">सभी जिले (ALL)</option>` : "") +
         distList.map(d => `<option value="${d}">${d}</option>`).join("");
       if (prevVal && (prevVal === "ALL" || distList.includes(prevVal))) sel.value = prevVal;
+      populateDistrictAssemblies();
 
       renderSummary(currentSummaryKey);
       renderDistrictDetail();
@@ -490,17 +638,60 @@
       renderUsers();
     }
 
-    // District-wise Full Detail Report (All Form Columns + Counts)
+    function populateDistrictAssemblies() {
+      const selDist = document.getElementById("districtDetailSelect").value || (isSuper ? "ALL" : session.district);
+      const base = selDist === "ALL" ? allUsers : allUsers.filter(u => u.district === selDist);
+      const acs = [...new Set(base.map(u => u.assembly).filter(Boolean))].sort();
+      const acSel = document.getElementById("districtAssemblySelect");
+      const prev = acSel.value;
+      acSel.innerHTML = `<option value="ALL">सभी विधानसभा (All AC)</option>` + acs.map(a => `<option value="${a}">${a}</option>`).join("");
+      if (prev && acs.includes(prev)) acSel.value = prev;
+    }
+
+    window.onDistrictFilterChange = () => {
+      populateDistrictAssemblies();
+      districtPage = 1;
+      renderDistrictDetail();
+    };
+    window.resetDistrictPageAndRender = () => {
+      districtPage = 1;
+      renderDistrictDetail();
+    };
+
+    function renderPagination(containerId, currentPage, totalItems, onPageFnName) {
+      const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+      const start = totalItems === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
+      const end = Math.min(currentPage * PAGE_SIZE, totalItems);
+      document.getElementById(containerId).innerHTML = `
+        <div class="text-slate-600 font-semibold">दिखा रहा है ${start}–${end} / कुल ${totalItems}</div>
+        <div class="flex items-center gap-2">
+          <button ${currentPage<=1?'disabled':''} onclick="${onPageFnName}(${currentPage-1})" class="px-3 py-1.5 rounded-lg border font-bold ${currentPage<=1?'bg-slate-100 text-slate-400':'bg-white hover:bg-slate-100'}">← पिछला</button>
+          <span class="font-bold text-indigo-900">पेज ${currentPage} / ${totalPages}</span>
+          <button ${currentPage>=totalPages?'disabled':''} onclick="${onPageFnName}(${currentPage+1})" class="px-3 py-1.5 rounded-lg border font-bold ${currentPage>=totalPages?'bg-slate-100 text-slate-400':'bg-white hover:bg-slate-100'}">अगला →</button>
+        </div>
+      `;
+    }
+
+    window.goDistrictPage = (p) => { districtPage = p; renderDistrictDetail(); };
+    window.goUsersPage = (p) => { usersPage = p; renderUsers(); };
+
     window.renderDistrictDetail = () => {
       const selDist = document.getElementById("districtDetailSelect").value || (isSuper ? "ALL" : session.district);
-      currentDistrictDetailRows = selDist === "ALL"
-        ? [...allUsers]
-        : allUsers.filter(u => u.district === selDist);
+      const selAc = document.getElementById("districtAssemblySelect").value || "ALL";
+      const selOff = document.getElementById("districtOfficeSelect").value || "ALL";
+
+      currentDistrictDetailRows = allUsers.filter(u => {
+        if (selDist !== "ALL" && u.district !== selDist) return false;
+        if (selAc !== "ALL" && u.assembly !== selAc) return false;
+        if (selOff !== "ALL" && u.officeType !== selOff) return false;
+        return true;
+      });
 
       const total = currentDistrictDetailRows.length;
       const approved = currentDistrictDetailRows.filter(u => u.status === "APPROVED").length;
       const pending = currentDistrictDetailRows.filter(u => (u.status || "PENDING") === "PENDING").length;
       const eligible = currentDistrictDetailRows.filter(u => u.eligibility === "ELIGIBLE").length;
+      const notEligible = currentDistrictDetailRows.filter(u => u.eligibility !== "ELIGIBLE").length;
       const cpctYes = currentDistrictDetailRows.filter(u => u.cpctStatus === "YES").length;
       const deoCount = currentDistrictDetailRows.filter(u => u.post === "DATA ENTRY OPERATOR").length;
 
@@ -509,50 +700,58 @@
         <div class="bg-emerald-600 text-white p-3 rounded-2xl"><div class="text-[10px] text-emerald-100">Approved</div><div class="text-xl font-extrabold">${approved}</div></div>
         <div class="bg-amber-500 text-white p-3 rounded-2xl"><div class="text-[10px] text-amber-100">Pending</div><div class="text-xl font-extrabold">${pending}</div></div>
         <div class="bg-blue-600 text-white p-3 rounded-2xl"><div class="text-[10px] text-blue-100">Eligible</div><div class="text-xl font-extrabold">${eligible}</div></div>
+        <div class="bg-rose-600 text-white p-3 rounded-2xl"><div class="text-[10px] text-rose-100">Not Eligible</div><div class="text-xl font-extrabold">${notEligible}</div></div>
         <div class="bg-purple-600 text-white p-3 rounded-2xl"><div class="text-[10px] text-purple-100">CPCT उत्तीर्ण</div><div class="text-xl font-extrabold">${cpctYes}</div></div>
         <div class="bg-teal-600 text-white p-3 rounded-2xl"><div class="text-[10px] text-teal-100">DEO संख्या</div><div class="text-xl font-extrabold">${deoCount}</div></div>
       `;
 
+      const startIdx = (districtPage - 1) * PAGE_SIZE;
+      const pageRows = currentDistrictDetailRows.slice(startIdx, startIdx + PAGE_SIZE);
       const tb = document.getElementById("districtDetailTbody");
-      if (currentDistrictDetailRows.length === 0) {
-        tb.innerHTML = `<tr><td colspan="18" class="p-4 text-center text-slate-500">इस जिले में कोई कर्मचारी रिकॉर्ड उपलब्ध नहीं है।</td></tr>`;
-        return;
+      if (pageRows.length === 0) {
+        tb.innerHTML = `<tr><td colspan="19" class="p-4 text-center text-slate-500">कोई कर्मचारी रिकॉर्ड उपलब्ध नहीं है।</td></tr>`;
+      } else {
+        tb.innerHTML = pageRows.map((u, i) => `
+          <tr class="border-b hover:bg-slate-50">
+            <td class="p-2.5">${startIdx + i + 1}</td>
+            <td class="p-2.5"><img src="${userThumb(u.photoUrl)}" class="w-8 h-8 rounded-full object-cover border" /></td>
+            <td class="p-2.5 font-bold">${u.fullName || "-"}</td>
+            <td class="p-2.5">${u.mobile || "-"}</td>
+            <td class="p-2.5">${u.dob || "-"}</td>
+            <td class="p-2.5 font-semibold">${u.district || "-"}</td>
+            <td class="p-2.5">${u.assembly || "-"}</td>
+            <td class="p-2.5">${u.officeType || "-"}</td>
+            <td class="p-2.5">${u.post || "-"}</td>
+            <td class="p-2.5">${u.joiningDate || "-"}</td>
+            <td class="p-2.5">${u.expYears || "0"}</td>
+            <td class="p-2.5">${u.education || "-"}</td>
+            <td class="p-2.5">${u.technicalQualification || "-"}</td>
+            <td class="p-2.5">${u.cpctStatus || "NA"}</td>
+            <td class="p-2.5">${u.cpctScore || "NA"}</td>
+            <td class="p-2.5">${u.cpctDate || "NA"}</td>
+            <td class="p-2.5 font-bold ${u.eligibility==='ELIGIBLE'?'text-emerald-700':'text-rose-600'}">${u.eligibility || "-"}</td>
+            <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.status==='APPROVED'?'bg-emerald-100 text-emerald-800':u.status==='BLOCKED'?'bg-slate-800 text-white':u.status==='REJECTED'?'bg-rose-100 text-rose-800':'bg-amber-100 text-amber-800'}">${u.status || "PENDING"}</span></td>
+            <td class="p-2.5 no-print whitespace-nowrap space-x-1">
+              <button onclick="openEditModal('${u.mobile}')" class="bg-amber-500 text-white px-2 py-1 rounded text-[10px]">Edit</button>
+              <button onclick="openUserModal('${u.mobile}')" class="bg-slate-800 text-white px-2 py-1 rounded text-[10px]">देखें</button>
+            </td>
+          </tr>
+        `).join("");
       }
-      tb.innerHTML = currentDistrictDetailRows.map((u, i) => `
-        <tr class="border-b hover:bg-slate-50">
-          <td class="p-2.5">${i + 1}</td>
-          <td class="p-2.5 font-bold">${u.fullName || "-"}</td>
-          <td class="p-2.5">${u.mobile || "-"}</td>
-          <td class="p-2.5">${u.dob || "-"}</td>
-          <td class="p-2.5 font-semibold">${u.district || "-"}</td>
-          <td class="p-2.5">${u.assembly || "-"}</td>
-          <td class="p-2.5">${u.officeType || "-"}</td>
-          <td class="p-2.5">${u.post || "-"}</td>
-          <td class="p-2.5">${u.joiningDate || "-"}</td>
-          <td class="p-2.5">${u.expYears || "0"}</td>
-          <td class="p-2.5">${u.education || "-"}</td>
-          <td class="p-2.5">${u.technicalQualification || "-"}</td>
-          <td class="p-2.5">${u.cpctStatus || "NA"}</td>
-          <td class="p-2.5">${u.cpctScore || "NA"}</td>
-          <td class="p-2.5">${u.cpctDate || "NA"}</td>
-          <td class="p-2.5 font-bold ${u.eligibility==='ELIGIBLE'?'text-emerald-700':'text-rose-600'}">${u.eligibility || "-"}</td>
-          <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.status==='APPROVED'?'bg-emerald-100 text-emerald-800':u.status==='REJECTED'?'bg-rose-100 text-rose-800':'bg-amber-100 text-amber-800'}">${u.status || "PENDING"}</span></td>
-          <td class="p-2.5 font-semibold">${u.role || "user"}</td>
-        </tr>
-      `).join("");
+      renderPagination("districtPagination", districtPage, total, "goDistrictPage");
     };
 
-    // Super Admin Only: Separate District Admins List
     function renderDistrictAdmins() {
       const list = getDistrictAdmins();
       const tb = document.getElementById("districtAdminsTbody");
       if (list.length === 0) {
-        tb.innerHTML = `<tr><td colspan="8" class="p-5 text-center text-slate-500">अभी कोई जिला एडमिन नियुक्त नहीं किया गया है।</td></tr>`;
+        tb.innerHTML = `<tr><td colspan="9" class="p-5 text-center text-slate-500">अभी कोई जिला एडमिन नियुक्त नहीं किया गया है।</td></tr>`;
         return;
       }
       tb.innerHTML = list.map((u, i) => `
         <tr class="border-b hover:bg-indigo-50/40">
           <td class="p-3">${i + 1}</td>
+          <td class="p-3"><img src="${userThumb(u.photoUrl)}" class="w-8 h-8 rounded-full object-cover border" /></td>
           <td class="p-3 font-extrabold text-indigo-900">${u.district || "-"}</td>
           <td class="p-3 font-bold">${u.fullName || "-"}</td>
           <td class="p-3">${u.mobile || "-"}</td>
@@ -569,6 +768,7 @@
 
     window.openDistrictInDetail = (dist) => {
       document.getElementById("districtDetailSelect").value = dist;
+      onDistrictFilterChange();
       switchTab("districtDetail");
     };
 
@@ -577,13 +777,14 @@
       const titles = {
         district: "जिला (District)",
         assembly: "विधानसभा (Assembly)",
+        office: "ऑफिस (Office Type)",
         post: "पद (Post)",
         education: "शैक्षणिक योग्यता",
         cpct: "CPCT स्थिति",
         experience: "अनुभव वर्ग"
       };
       document.getElementById("summaryColTitle").textContent = titles[key] || "श्रेणी";
-      ["district", "assembly", "post", "education", "cpct", "experience"].forEach(k => {
+      ["district", "assembly", "office", "post", "education", "cpct", "experience"].forEach(k => {
         const b = document.getElementById("sc-" + k);
         if (b) b.className = k === key ? "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-900 text-white" : "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700";
       });
@@ -593,22 +794,24 @@
         let label = "अन्य";
         if (key === "district") label = u.district || "अन्य";
         else if (key === "assembly") label = u.assembly || "अन्य";
+        else if (key === "office") label = u.officeType || "अन्य";
         else if (key === "post") label = u.post || "अन्य";
         else if (key === "education") label = u.education || "अन्य";
         else if (key === "cpct") label = u.cpctStatus || "NA";
         else if (key === "experience") label = expBucket(u.expYears);
 
-        if (!map[label]) map[label] = { label, total: 0, approved: 0, pending: 0, eligible: 0 };
+        if (!map[label]) map[label] = { label, total: 0, approved: 0, pending: 0, eligible: 0, notEligible: 0 };
         map[label].total++;
         if (u.status === "APPROVED") map[label].approved++;
         if ((u.status || "PENDING") === "PENDING") map[label].pending++;
         if (u.eligibility === "ELIGIBLE") map[label].eligible++;
+        else map[label].notEligible++;
       });
 
       currentSummaryRows = Object.values(map).sort((a, b) => b.total - a.total);
       const tb = document.getElementById("summaryTbody");
       if (currentSummaryRows.length === 0) {
-        tb.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-500">कोई डेटा उपलब्ध नहीं है।</td></tr>`;
+        tb.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-slate-500">कोई डेटा उपलब्ध नहीं है।</td></tr>`;
         return;
       }
       tb.innerHTML = currentSummaryRows.map((r, i) => `
@@ -619,6 +822,7 @@
           <td class="p-3 text-center"><button onclick="drillDownSummary('${key}','${encodeURIComponent(r.label)}','APPROVED')" class="font-bold text-emerald-700 hover:underline">${r.approved}</button></td>
           <td class="p-3 text-center"><button onclick="drillDownSummary('${key}','${encodeURIComponent(r.label)}','PENDING')" class="font-bold text-amber-700 hover:underline">${r.pending}</button></td>
           <td class="p-3 text-center"><button onclick="drillDownSummary('${key}','${encodeURIComponent(r.label)}','ELIGIBLE')" class="font-bold text-blue-700 hover:underline">${r.eligible}</button></td>
+          <td class="p-3 text-center"><button onclick="drillDownSummary('${key}','${encodeURIComponent(r.label)}','NOT_ELIGIBLE')" class="font-bold text-rose-700 hover:underline">${r.notEligible}</button></td>
           <td class="p-3 text-center no-print space-x-1 whitespace-nowrap">
             <button onclick="drillDownSummary('${key}','${encodeURIComponent(r.label)}','ALL')" class="bg-indigo-900 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold">सूची देखें</button>
             ${key === "district" ? `<button onclick="openDistrictInDetail('${r.label}')" class="bg-emerald-600 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold">पूर्ण विवरण</button>` : ""}
@@ -633,6 +837,7 @@
         let val = "अन्य";
         if (key === "district") val = u.district || "अन्य";
         else if (key === "assembly") val = u.assembly || "अन्य";
+        else if (key === "office") val = u.officeType || "अन्य";
         else if (key === "post") val = u.post || "अन्य";
         else if (key === "education") val = u.education || "अन्य";
         else if (key === "cpct") val = u.cpctStatus || "NA";
@@ -641,9 +846,11 @@
         if (statusFilter === "APPROVED") return u.status === "APPROVED";
         if (statusFilter === "PENDING") return (u.status || "PENDING") === "PENDING";
         if (statusFilter === "ELIGIBLE") return u.eligibility === "ELIGIBLE";
+        if (statusFilter === "NOT_ELIGIBLE") return u.eligibility !== "ELIGIBLE";
         return true;
       };
       activeFilterLabel = `${label} (${statusFilter})`;
+      usersPage = 1;
       switchTab("users");
     };
 
@@ -651,15 +858,19 @@
       if (mode === "ALL") activeFilterFn = () => true;
       else if (mode === "APPROVED") activeFilterFn = u => u.status === "APPROVED";
       else if (mode === "PENDING") activeFilterFn = u => (u.status || "PENDING") === "PENDING";
+      else if (mode === "BLOCKED") activeFilterFn = u => u.status === "BLOCKED";
       else if (mode === "ELIGIBLE") activeFilterFn = u => u.eligibility === "ELIGIBLE";
+      else if (mode === "NOT_ELIGIBLE") activeFilterFn = u => u.eligibility !== "ELIGIBLE";
       else if (mode === "CPCT_YES") activeFilterFn = u => u.cpctStatus === "YES";
       activeFilterLabel = label;
+      usersPage = 1;
       switchTab("users");
     };
 
     window.resetUserFilter = () => {
       activeFilterFn = () => true;
       activeFilterLabel = "सभी कर्मचारी";
+      usersPage = 1;
       document.getElementById("searchUser").value = "";
       renderUsers();
     };
@@ -673,12 +884,16 @@
       }
       box.innerHTML = list.map(u => `
         <div class="p-4 rounded-2xl border bg-slate-50 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div class="font-bold text-slate-900">${u.fullName} <span class="text-xs font-normal text-slate-500">(${u.mobile})</span></div>
-            <div class="text-xs text-slate-600">${u.district} / ${u.assembly} | ${u.post} | अनुभव: ${u.expYears || 0} वर्ष | ${u.eligibility || "-"}</div>
+          <div class="flex items-center gap-3">
+            <img src="${userThumb(u.photoUrl)}" class="w-11 h-11 rounded-full object-cover border-2 border-amber-400" />
+            <div>
+              <div class="font-bold text-slate-900">${u.fullName} <span class="text-xs font-normal text-slate-500">(${u.mobile})</span></div>
+              <div class="text-xs text-slate-600">${u.district} / ${u.assembly} | ${u.officeType || "-"} | ${u.post} | अनुभव: ${u.expYears || 0} वर्ष</div>
+            </div>
           </div>
           <div class="flex flex-wrap gap-2 no-print">
             <button onclick="openUserModal('${u.mobile}')" class="bg-indigo-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg">विवरण देखें</button>
+            <button onclick="openEditModal('${u.mobile}')" class="bg-amber-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Edit</button>
             <button onclick="setUserStatus('${u.mobile}','APPROVED')" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">✓ Approve</button>
             <button onclick="setUserStatus('${u.mobile}','REJECTED')" class="bg-rose-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">✕ Reject</button>
           </div>
@@ -695,33 +910,41 @@
         (u.assembly || "").toLowerCase().includes(q)
       ));
       document.getElementById("usersSubHeading").textContent = `फ़िल्टर: ${activeFilterLabel} | कुल रिकॉर्ड: ${currentFilteredUsers.length}`;
+      const startIdx = (usersPage - 1) * PAGE_SIZE;
+      const pageRows = currentFilteredUsers.slice(startIdx, startIdx + PAGE_SIZE);
+
       const tb = document.getElementById("usersTbody");
-      if (currentFilteredUsers.length === 0) {
-        tb.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-slate-500">कोई कर्मचारी नहीं मिला।</td></tr>`;
-        return;
+      if (pageRows.length === 0) {
+        tb.innerHTML = `<tr><td colspan="9" class="p-4 text-center text-slate-500">कोई कर्मचारी नहीं मिला।</td></tr>`;
+      } else {
+        tb.innerHTML = pageRows.map(u => `
+          <tr class="border-b hover:bg-slate-50">
+            <td class="p-2.5"><img src="${userThumb(u.photoUrl)}" class="w-9 h-9 rounded-full object-cover border" /></td>
+            <td class="p-2.5 font-bold"><button onclick="openUserModal('${u.mobile}')" class="text-indigo-900 hover:underline text-left">${u.fullName}</button></td>
+            <td class="p-2.5">${u.mobile}</td>
+            <td class="p-2.5">${u.district} / ${u.assembly}<div class="text-[10px] text-slate-500">${u.officeType || ""}</div></td>
+            <td class="p-2.5">${u.post}<div class="text-[10px] text-slate-500">${u.education || ""}</div></td>
+            <td class="p-2.5">${u.cpctStatus || "NA"} | ${u.expYears || 0} वर्ष<div class="text-[10px] font-semibold ${u.eligibility==='ELIGIBLE'?'text-emerald-700':'text-rose-600'}">${u.eligibility || ""}</div></td>
+            <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.status==='APPROVED'?'bg-emerald-100 text-emerald-700':u.status==='BLOCKED'?'bg-slate-800 text-white':u.status==='REJECTED'?'bg-rose-100 text-rose-700':'bg-amber-100 text-amber-700'}">${u.status || 'PENDING'}</span></td>
+            <td class="p-2.5 font-semibold">${u.role || 'user'}</td>
+            <td class="p-2.5 space-x-1 whitespace-nowrap no-print">
+              <button onclick="openEditModal('${u.mobile}')" class="bg-amber-500 text-white px-2 py-1 rounded text-[10px]">Edit</button>
+              <button onclick="openUserModal('${u.mobile}')" class="bg-slate-800 text-white px-2 py-1 rounded text-[10px]">देखें</button>
+              <button onclick="setUserStatus('${u.mobile}','APPROVED')" class="bg-emerald-600 text-white px-2 py-1 rounded text-[10px]">Approve</button>
+              ${isSuper ? `<button onclick="setUserStatus('${u.mobile}','${u.status==='BLOCKED'?'APPROVED':'BLOCKED'}')" class="bg-slate-700 text-white px-2 py-1 rounded text-[10px]">${u.status==='BLOCKED'?'Unblock':'Block'}</button>` : ''}
+              ${isSuper ? `<button onclick="toggleDistrictAdmin('${u.mobile}','${u.role}')" class="bg-indigo-700 text-white px-2 py-1 rounded text-[10px]">${u.role==='district_admin'?'हटाएँ एडमिन':'जिला एडमिन'}</button>` : ''}
+              ${isSuper ? `<button onclick="deleteUser('${u.mobile}')" class="bg-rose-600 text-white px-2 py-1 rounded text-[10px]">Delete</button>` : ''}
+            </td>
+          </tr>
+        `).join("");
       }
-      tb.innerHTML = currentFilteredUsers.map(u => `
-        <tr class="border-b hover:bg-slate-50">
-          <td class="p-2.5 font-bold"><button onclick="openUserModal('${u.mobile}')" class="text-indigo-900 hover:underline text-left">${u.fullName}</button></td>
-          <td class="p-2.5">${u.mobile}</td>
-          <td class="p-2.5">${u.district} / ${u.assembly}</td>
-          <td class="p-2.5">${u.post}<div class="text-[10px] text-slate-500">${u.education || ""}</div></td>
-          <td class="p-2.5">${u.cpctStatus || "NA"} | ${u.expYears || 0} वर्ष<div class="text-[10px] font-semibold text-indigo-700">${u.eligibility || ""}</div></td>
-          <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.status==='APPROVED'?'bg-emerald-100 text-emerald-700':u.status==='REJECTED'?'bg-rose-100 text-rose-700':'bg-amber-100 text-amber-700'}">${u.status || 'PENDING'}</span></td>
-          <td class="p-2.5 font-semibold">${u.role || 'user'}</td>
-          <td class="p-2.5 space-x-1 whitespace-nowrap no-print">
-            <button onclick="openUserModal('${u.mobile}')" class="bg-slate-800 text-white px-2 py-1 rounded text-[10px]">देखें</button>
-            <button onclick="setUserStatus('${u.mobile}','APPROVED')" class="bg-emerald-600 text-white px-2 py-1 rounded text-[10px]">Approve</button>
-            ${isSuper ? `<button onclick="toggleDistrictAdmin('${u.mobile}','${u.role}')" class="bg-indigo-700 text-white px-2 py-1 rounded text-[10px]">${u.role==='district_admin'?'हटाएँ एडमिन':'जिला एडमिन'}</button>` : ''}
-            ${isSuper ? `<button onclick="deleteUser('${u.mobile}')" class="bg-rose-600 text-white px-2 py-1 rounded text-[10px]">Delete</button>` : ''}
-          </td>
-        </tr>
-      `).join("");
+      renderPagination("usersPagination", usersPage, currentFilteredUsers.length, "goUsersPage");
     };
 
     window.openUserModal = (mobile) => {
       const u = allUsers.find(x => x.mobile === mobile);
       if (!u) return;
+      document.getElementById("mUserPhoto").src = userThumb(u.photoUrl);
       document.getElementById("mUserName").textContent = u.fullName || "";
       document.getElementById("mUserSub").textContent = `${u.post} | ${u.district} (${u.assembly})`;
       document.getElementById("userModalBody").innerHTML = `
@@ -739,12 +962,79 @@
         </div>
         ${u.orderUrl ? `<a href="${u.orderUrl}" target="_blank" class="inline-block bg-indigo-900 text-white text-xs font-bold px-4 py-2 rounded-xl no-print">📄 नियुक्ति आदेश खोलें ↗</a>` : ""}
       `;
+      document.getElementById("mEditBtn").onclick = () => { closeUserModal(); openEditModal(mobile); };
       document.getElementById("mApproveBtn").onclick = () => { setUserStatus(mobile, "APPROVED"); closeUserModal(); };
       document.getElementById("mRejectBtn").onclick = () => { setUserStatus(mobile, "REJECTED"); closeUserModal(); };
+      const blkBtn = document.getElementById("mBlockBtn");
+      const delBtn = document.getElementById("mDeleteBtn");
+      if (isSuper) {
+        blkBtn.classList.remove("hidden");
+        delBtn.classList.remove("hidden");
+        blkBtn.textContent = u.status === "BLOCKED" ? "✓ Unblock" : "🚫 Block";
+        blkBtn.onclick = () => { setUserStatus(mobile, u.status === "BLOCKED" ? "APPROVED" : "BLOCKED"); closeUserModal(); };
+        delBtn.onclick = () => { closeUserModal(); deleteUser(mobile); };
+      }
       document.getElementById("userModal").classList.remove("hidden");
     };
     window.closeUserModal = () => document.getElementById("userModal").classList.add("hidden");
     window.printModalUser = () => window.print();
+
+    // Full Edit User Functions
+    window.openEditModal = (mobile) => {
+      const u = allUsers.find(x => x.mobile === mobile);
+      if (!u) return;
+      document.getElementById("editOrigMobile").value = u.mobile;
+      document.getElementById("editModalSub").textContent = `मोबाइल: ${u.mobile}`;
+      document.getElementById("editFullName").value = u.fullName || "";
+      document.getElementById("editDob").value = u.dob || "";
+      document.getElementById("editDistrict").value = u.district || "";
+      document.getElementById("editAssembly").value = u.assembly || "";
+      document.getElementById("editOffice").value = u.officeType || "DISTRICT_ELECTION";
+      document.getElementById("editPost").value = u.post || "DATA ENTRY OPERATOR";
+      document.getElementById("editJoinDate").value = u.joiningDate || "";
+      document.getElementById("editExpYears").value = u.expYears || "0";
+      document.getElementById("editEducation").value = u.education || "GRADUATE";
+      document.getElementById("editTech").value = u.technicalQualification || "";
+      document.getElementById("editCpctStatus").value = u.cpctStatus || "NA";
+      document.getElementById("editCpctScore").value = u.cpctScore || "NA";
+      document.getElementById("editCpctDate").value = u.cpctDate || "NA";
+      document.getElementById("editEligibility").value = u.eligibility || "NOT ELIGIBLE";
+      document.getElementById("editStatus").value = u.status || "PENDING";
+      document.getElementById("editUserModal").classList.remove("hidden");
+    };
+    window.closeEditModal = () => document.getElementById("editUserModal").classList.add("hidden");
+
+    window.saveEditedUser = async (e) => {
+      e.preventDefault();
+      const mobile = document.getElementById("editOrigMobile").value;
+      const updates = {
+        fullName: document.getElementById("editFullName").value.trim(),
+        dob: document.getElementById("editDob").value.trim(),
+        district: document.getElementById("editDistrict").value.trim().toUpperCase(),
+        assembly: document.getElementById("editAssembly").value.trim().toUpperCase(),
+        officeType: document.getElementById("editOffice").value,
+        post: document.getElementById("editPost").value,
+        joiningDate: document.getElementById("editJoinDate").value,
+        expYears: document.getElementById("editExpYears").value.trim(),
+        education: document.getElementById("editEducation").value,
+        technicalQualification: document.getElementById("editTech").value.trim().toUpperCase(),
+        cpctStatus: document.getElementById("editCpctStatus").value,
+        cpctScore: document.getElementById("editCpctScore").value.trim().toUpperCase(),
+        cpctDate: document.getElementById("editCpctDate").value.trim(),
+        eligibility: document.getElementById("editEligibility").value,
+        status: document.getElementById("editStatus").value,
+        updatedAt: new Date().toISOString()
+      };
+      try {
+        await updateDoc(doc(db, "users", mobile), updates);
+        await bumpPortalMeta("membersV");
+        toast("कर्मचारी का डेटा सफलतापूर्वक अपडेट हो गया!");
+        closeEditModal();
+        loadAllData();
+      } catch (err) {
+        toast("अपडेट त्रुटि: " + err.message, false);
+      }
+    };
 
     window.setUserStatus = async (mobile, status) => {
       await updateDoc(doc(db, "users", mobile), { status });
@@ -763,7 +1053,7 @@
 
     window.deleteUser = async (mobile) => {
       if (!isSuper) return;
-      if (!confirm("क्या आप इस कर्मचारी का रिकॉर्ड हटाना चाहते हैं?")) return;
+      if (!confirm("क्या आप इस कर्मचारी का रिकॉर्ड स्थायी रूप से हटाना चाहते हैं?")) return;
       await deleteDoc(doc(db, "users", mobile));
       await bumpPortalMeta("membersV");
       toast("रिकॉर्ड हटा दिया गया।");
@@ -886,7 +1176,7 @@
       loadGallery();
     };
 
-    // Donations with Distinct Color-Coded UI for Verified / Pending / Rejected
+    // Donations (Only VERIFIED counted in total + Delete button)
     window.setDonationFilter = (f) => {
       currentDonationFilter = f;
       ["ALL", "PENDING", "VERIFIED", "REJECTED"].forEach(k => {
@@ -901,26 +1191,26 @@
       allDonationsCache = [];
       snap.forEach(d => {
         const x = { id: d.id, ...d.data() };
-        if (isSuper || x.district === session.district) {
-          allDonationsCache.push(x);
-        }
+        if (isSuper || x.district === session.district) allDonationsCache.push(x);
       });
       allDonationsCache.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+      updateVerifiedDonationKPI();
       renderDonationsList();
     }
 
     function renderDonationsList() {
-      let total = 0;
       const filtered = allDonationsCache.filter(r => {
         const st = r.status || "PENDING";
         return currentDonationFilter === "ALL" || st === currentDonationFilter;
       });
-      filtered.forEach(r => { total += Number(r.amount || 0); });
+      const verifiedTotal = filtered
+        .filter(r => r.status === "VERIFIED")
+        .reduce((sum, r) => sum + Number(r.amount || 0), 0);
 
       document.getElementById("adminDonationsList").innerHTML =
         `<div class="p-3 rounded-xl bg-slate-900 text-white font-bold mb-3 flex flex-wrap justify-between">
           <span>कुल रिकॉर्ड: ${filtered.length}</span>
-          <span>कुल राशि: ₹${total}</span>
+          <span class="text-emerald-300">कुल वेरीफाई राशि: ₹${verifiedTotal}</span>
         </div>` +
         (filtered.map(r => {
           const st = r.status || "PENDING";
@@ -934,11 +1224,7 @@
             : st === "REJECTED"
             ? "bg-rose-600 text-white"
             : "bg-amber-500 text-white";
-          const badgeLabel = st === "VERIFIED"
-            ? "✓ VERIFIED"
-            : st === "REJECTED"
-            ? "✕ REJECTED"
-            : "⏳ PENDING";
+          const badgeLabel = st === "VERIFIED" ? "✓ VERIFIED" : st === "REJECTED" ? "✕ REJECTED" : "⏳ PENDING";
           return `
             <div class="p-3.5 rounded-2xl border ${cardStyle} flex flex-wrap justify-between items-center gap-3 text-xs shadow-sm">
               <div>
@@ -948,11 +1234,12 @@
                 </div>
                 <div class="text-slate-700">${r.mobile} | ${r.district} — ${r.date || ""} | UTR: <b>${r.ref}</b></div>
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <span class="font-extrabold text-base text-slate-900">₹${r.amount}</span>
                 ${r.screenshotUrl ? `<a href="${r.screenshotUrl}" target="_blank" class="no-print bg-indigo-900 text-white px-2.5 py-1.5 rounded-lg font-bold">स्क्रीनशॉट</a>` : ""}
                 <button onclick="verifyDonation('${r.id}','VERIFIED')" class="no-print bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg font-bold">Verify</button>
                 <button onclick="verifyDonation('${r.id}','REJECTED')" class="no-print bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-1.5 rounded-lg font-bold">Reject</button>
+                <button onclick="deleteDonation('${r.id}')" class="no-print bg-slate-800 hover:bg-slate-900 text-white px-2.5 py-1.5 rounded-lg font-bold">🗑 Delete</button>
               </div>
             </div>
           `;
@@ -962,6 +1249,13 @@
     window.verifyDonation = async (id, status) => {
       await updateDoc(doc(db, "donations", id), { status });
       toast(`डोनेशन स्थिति अपडेट: ${status}`);
+      loadDonations();
+    };
+
+    window.deleteDonation = async (id) => {
+      if (!confirm("क्या आप इस डोनेशन रिकॉर्ड को स्थायी रूप से हटाना चाहते हैं?")) return;
+      await deleteDoc(doc(db, "donations", id));
+      toast("डोनेशन रिकॉर्ड हटा दिया गया।");
       loadDonations();
     };
 
@@ -977,7 +1271,7 @@
     }
 
     window.exportCurrentSummaryCSV = () => {
-      downloadCSV(`summary_${currentSummaryKey}.csv`, ["Category", "Total", "Approved", "Pending", "Eligible"], currentSummaryRows.map(r => [r.label, r.total, r.approved, r.pending, r.eligible]));
+      downloadCSV(`summary_${currentSummaryKey}.csv`, ["Category", "Total", "Approved", "Pending", "Eligible", "NotEligible"], currentSummaryRows.map(r => [r.label, r.total, r.approved, r.pending, r.eligible, r.notEligible]));
     };
     window.exportDistrictDetailCSV = () => {
       const dist = document.getElementById("districtDetailSelect").value || "ALL";
@@ -1020,7 +1314,7 @@
       } catch (e) { toast("बैकअप त्रुटि: " + e.message, false); }
     };
 
-    // Super Admin Password Change (ONLY Super Admin + Old Password Verification)
+    // Super Admin Password Change
     window.changeSuperAdminPass = async (e) => {
       e.preventDefault();
       if (!isSuper) {
